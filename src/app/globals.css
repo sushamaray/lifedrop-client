@@ -198,6 +198,49 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60;
   }
 
+  /*
+   * LifeDrop Autofill Fix
+   *
+   * Chrome and other Chromium browsers can apply
+   * a blue autofill background to saved form values.
+   *
+   * Keep light-theme autofilled fields consistent
+   * with the normal white input background.
+   */
+  :root:not(.dark) input:-webkit-autofill,
+  :root:not(.dark) input:-webkit-autofill:hover,
+  :root:not(.dark) input:-webkit-autofill:focus,
+  :root:not(.dark) textarea:-webkit-autofill,
+  :root:not(.dark) textarea:-webkit-autofill:hover,
+  :root:not(.dark) textarea:-webkit-autofill:focus,
+  :root:not(.dark) select:-webkit-autofill,
+  :root:not(.dark) select:-webkit-autofill:hover,
+  :root:not(.dark) select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1f2937;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+    box-shadow: 0 0 0 1000px #ffffff inset;
+    caret-color: #1f2937;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /*
+   * Preserve readable autofill styling
+   * if the dark theme is enabled later.
+   */
+  :root.dark input:-webkit-autofill,
+  :root.dark input:-webkit-autofill:hover,
+  :root.dark input:-webkit-autofill:focus,
+  :root.dark textarea:-webkit-autofill,
+  :root.dark textarea:-webkit-autofill:focus,
+  :root.dark select:-webkit-autofill,
+  :root.dark select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    -webkit-box-shadow: 0 0 0 1000px #242936 inset;
+    box-shadow: 0 0 0 1000px #242936 inset;
+    caret-color: #f8fafc;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
   ::selection {
     background: #f4d6d2;
     color: #7f1d1d;

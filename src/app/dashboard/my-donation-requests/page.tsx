@@ -17,11 +17,14 @@ import {
   ArrowRight,
   CalendarDays,
   Droplets,
+  Eye,
   Hospital,
   LoaderCircle,
   MapPin,
+  Pencil,
   Plus,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 
 interface DonationRequest {
@@ -67,12 +70,21 @@ function formatDate(value: string): string {
   }).format(date);
 }
 
-function formatStatus(status: DonationRequest["status"]) {
+function formatStatus(
+  status: DonationRequest["status"]
+): string {
   if (status === "inprogress") {
     return "In Progress";
   }
 
-  return status.charAt(0).toUpperCase() + status.slice(1);
+  return (
+    status.charAt(0).toUpperCase() +
+    status.slice(1)
+  );
+}
+
+function isValidRequestId(id: string): boolean {
+  return /^[a-f\d]{24}$/i.test(id);
 }
 
 export default function MyDonationRequestsPage() {
@@ -82,21 +94,28 @@ export default function MyDonationRequestsPage() {
 
   const user = session?.user;
 
-  const [requests, setRequests] = useState<DonationRequest[]>([]);
+  const [requests, setRequests] = useState<
+    DonationRequest[]
+  >([]);
+
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] =
+    useState("");
 
-  const role = user?.role;
-  const status = user?.status;
+  const [deletingId, setDeletingId] = useState<
+    string | null
+  >(null);
 
   const canAccess =
     !isPending &&
     Boolean(session?.session && user) &&
-    role === "donor" &&
-    status === "active";
+    user?.role === "donor" &&
+    user?.status === "active";
 
   useEffect(() => {
     if (!isPending && !session?.session) {
@@ -114,15 +133,21 @@ export default function MyDonationRequestsPage() {
       );
 
       if (!response.ok) {
-        let message = "Unable to load your donation requests.";
+        let message =
+          "Unable to load your donation requests.";
 
         if (response.status === 401) {
-          message = "Your session has expired. Please sign in again.";
+          message =
+            "Your session has expired. Please sign in again.";
         } else if (response.status === 403) {
-          message = "You do not have permission to view these requests.";
+          message =
+            "You do not have permission to view these requests.";
         }
 
-        throw new ApiRequestError(message, response.status);
+        throw new ApiRequestError(
+          message,
+          response.status
+        );
       }
 
       const result: DonationRequestsResponse =
@@ -133,7 +158,19 @@ export default function MyDonationRequestsPage() {
         !Array.isArray(result.data) ||
         !result.pagination
       ) {
-        throw new Error("Invalid donation requests response.");
+        throw new Error(
+          "Invalid donation requests response."
+        );
+      }
+
+      // Return to the previous page if the current
+      // page becomes empty after a deletion.
+      if (
+        page > 1 &&
+        result.pagination.totalPages < page
+      ) {
+        setPage(Math.max(1, result.pagination.totalPages));
+        return;
       }
 
       setRequests(result.data);
@@ -142,11 +179,11 @@ export default function MyDonationRequestsPage() {
     } catch (caughtError) {
       setRequests([]);
 
-      if (caughtError instanceof Error) {
-        setError(caughtError.message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Something went wrong. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -165,7 +202,84 @@ export default function MyDonationRequestsPage() {
     void loadRequests();
   }, [isPending, canAccess, loadRequests]);
 
-  if (isPending || (!canAccess && !session?.session)) {
+  async function handleDelete(
+    request: DonationRequest
+  ) {
+    if (
+      !canAccess ||
+      deletingId ||
+      request.status !== "pending" ||
+      !isValidRequestId(request._id)
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the donation request for "${request.recipientName}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingId(request._id);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await authenticatedFetch(
+        `/api/donation-requests/${request._id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const result = await response.json().catch(
+        () => null
+      );
+
+      if (!response.ok || !result?.success) {
+        let message =
+          result?.message ||
+          "Unable to delete this donation request.";
+
+        if (response.status === 401) {
+          message =
+            "Your session has expired. Please sign in again.";
+        } else if (response.status === 403) {
+          message =
+            "You do not have permission to delete this request.";
+        } else if (response.status === 404) {
+          message =
+            "This request is no longer available for deletion. Please refresh the page.";
+        }
+
+        throw new ApiRequestError(
+          message,
+          response.status
+        );
+      }
+
+      setSuccessMessage(
+        "Donation request deleted successfully."
+      );
+
+      await loadRequests();
+    } catch (caughtError) {
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  if (
+    isPending ||
+    (!canAccess && !session?.session)
+  ) {
     return (
       <main className="flex min-h-[65vh] flex-1 items-center justify-center bg-[#FFF7F5]">
         <LoaderCircle className="size-9 animate-spin text-[#B91C1C]" />
@@ -182,7 +296,8 @@ export default function MyDonationRequestsPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-7 text-[#64748B]">
-            Only active donor accounts can access this page.
+            Only active donor accounts can access
+            this page.
           </p>
 
           <Link
@@ -207,6 +322,7 @@ export default function MyDonationRequestsPage() {
           Back to Dashboard
         </Link>
 
+        {/* Page Header */}
         <div className="mb-10 mt-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex rounded-[5px] border border-[#F1CBC7] bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#B91C1C]">
@@ -215,11 +331,14 @@ export default function MyDonationRequestsPage() {
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
               My Donation{" "}
-              <span className="text-[#B91C1C]">Requests.</span>
+              <span className="text-[#B91C1C]">
+                Requests.
+              </span>
             </h1>
 
             <p className="mt-4 text-sm leading-7 text-[#64748B] sm:text-base">
-              View and track the blood donation requests you have created.
+              View, edit and manage the blood donation
+              requests you have created.
             </p>
           </div>
 
@@ -232,16 +351,22 @@ export default function MyDonationRequestsPage() {
           </Link>
         </div>
 
+        {/* Count and Refresh */}
         <div className="mb-6 flex items-center justify-between gap-3">
           <p className="text-sm text-[#64748B]">
-            <span className="font-bold text-[#1F2937]">{total}</span>{" "}
+            <span className="font-bold text-[#1F2937]">
+              {total}
+            </span>{" "}
             {total === 1 ? "request" : "requests"} created
           </p>
 
           <button
             type="button"
-            onClick={() => void loadRequests()}
-            disabled={isLoading}
+            onClick={() => {
+              setSuccessMessage("");
+              void loadRequests();
+            }}
+            disabled={isLoading || deletingId !== null}
             className="inline-flex min-h-10 items-center gap-2 rounded-[5px] border border-[#EADAD7] bg-white px-4 text-xs font-semibold text-[#1F2937] transition-colors hover:bg-[#FFF0EE] disabled:opacity-50"
           >
             <RefreshCw className="size-4" />
@@ -249,6 +374,27 @@ export default function MyDonationRequestsPage() {
           </button>
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-[6px] border border-[#F1CBC7] bg-white px-5 py-4 text-sm text-[#B91C1C]"
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Success Message */}
+        {successMessage && !error && (
+          <div
+            role="status"
+            className="mb-6 rounded-[6px] border border-[#D4E9DD] bg-[#EFF8F2] px-5 py-4 text-sm font-semibold text-[#237347]"
+          >
+            {successMessage}
+          </div>
+        )}
+
+        {/* Loading */}
         {isLoading ? (
           <div className="rounded-[9px] border border-[#EADAD7] bg-white px-6 py-16 text-center">
             <LoaderCircle className="mx-auto size-9 animate-spin text-[#B91C1C]" />
@@ -256,20 +402,13 @@ export default function MyDonationRequestsPage() {
               Loading your donation requests...
             </p>
           </div>
-        ) : error ? (
-          <div
-            role="alert"
-            className="rounded-[9px] border border-[#F1CBC7] bg-white px-6 py-14 text-center"
-          >
+        ) : error && requests.length === 0 ? (
+          <div className="rounded-[9px] border border-[#EADAD7] bg-white px-6 py-14 text-center">
             <Droplets className="mx-auto size-10 text-[#B91C1C]" />
 
             <h2 className="mt-4 text-lg font-bold text-[#1F2937]">
               Unable to Load Requests
             </h2>
-
-            <p className="mt-3 text-sm text-[#64748B]">
-              {error}
-            </p>
 
             <button
               type="button"
@@ -280,6 +419,7 @@ export default function MyDonationRequestsPage() {
             </button>
           </div>
         ) : requests.length === 0 ? (
+          /* Empty State */
           <div className="rounded-[9px] border border-[#EADAD7] bg-white px-6 py-16 text-center">
             <Droplets className="mx-auto size-11 text-[#B91C1C]" />
 
@@ -288,8 +428,9 @@ export default function MyDonationRequestsPage() {
             </h2>
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#64748B]">
-              You haven&apos;t created any donation requests yet.
-              Create one when someone needs blood donation support.
+              You haven&apos;t created any donation
+              requests yet. Create one when someone
+              needs blood donation support.
             </p>
 
             <Link
@@ -302,56 +443,109 @@ export default function MyDonationRequestsPage() {
           </div>
         ) : (
           <>
+            {/* Donation Request Cards */}
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {requests.map((request) => (
-                <article
-                  key={request._id}
-                  className="flex flex-col rounded-[9px] border border-[#EADAD7] bg-white p-6 shadow-[0_8px_30px_rgba(31,41,55,0.03)]"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-14 items-center justify-center rounded-[7px] bg-[#FFF0EE] text-xl font-extrabold text-[#B91C1C]">
-                      {request.bloodGroup}
-                    </span>
+              {requests.map((request) => {
+                const isPendingRequest =
+                  request.status === "pending";
 
-                    <span className="rounded-[5px] border border-[#F1CBC7] bg-[#FFF7F5] px-3 py-1.5 text-xs font-bold text-[#B91C1C]">
-                      {formatStatus(request.status)}
-                    </span>
-                  </div>
+                const isDeleting =
+                  deletingId === request._id;
 
-                  <h2 className="mt-6 text-lg font-bold text-[#1F2937]">
-                    {request.recipientName}
-                  </h2>
+                return (
+                  <article
+                    key={request._id}
+                    className="flex flex-col rounded-[9px] border border-[#EADAD7] bg-white p-6 shadow-[0_8px_30px_rgba(31,41,55,0.03)]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex size-14 items-center justify-center rounded-[7px] bg-[#FFF0EE] text-xl font-extrabold text-[#B91C1C]">
+                        {request.bloodGroup}
+                      </span>
 
-                  <div className="mt-4 flex flex-1 flex-col gap-3">
-                    <p className="flex items-start gap-2 text-sm text-[#64748B]">
-                      <Hospital className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
-                      {request.hospitalName}
-                    </p>
+                      <span className="rounded-[5px] border border-[#F1CBC7] bg-[#FFF7F5] px-3 py-1.5 text-xs font-bold text-[#B91C1C]">
+                        {formatStatus(request.status)}
+                      </span>
+                    </div>
 
-                    <p className="flex items-start gap-2 text-sm text-[#64748B]">
-                      <MapPin className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
-                      {request.recipientUpazila}, {request.recipientDistrict}
-                    </p>
+                    <h2 className="mt-6 text-lg font-bold text-[#1F2937]">
+                      {request.recipientName}
+                    </h2>
 
-                    <p className="flex items-start gap-2 text-sm text-[#64748B]">
-                      <CalendarDays className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
-                      {formatDate(request.donationDate)} at {request.donationTime}
-                    </p>
-                  </div>
+                    <div className="mt-4 flex flex-1 flex-col gap-3">
+                      <p className="flex items-start gap-2 text-sm text-[#64748B]">
+                        <Hospital className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
+                        {request.hospitalName}
+                      </p>
 
-                  {request.status === "pending" && (
-                    <Link
-                      href={`/donation-requests/${request._id}`}
-                      className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[#B91C1C] bg-[#B91C1C] px-5 text-sm font-bold text-white transition-colors hover:bg-[#991B1B]"
-                    >
-                      View Details
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  )}
-                </article>
-              ))}
+                      <p className="flex items-start gap-2 text-sm text-[#64748B]">
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
+                        {request.recipientUpazila},{" "}
+                        {request.recipientDistrict}
+                      </p>
+
+                      <p className="flex items-start gap-2 text-sm text-[#64748B]">
+                        <CalendarDays className="mt-0.5 size-4 shrink-0 text-[#B91C1C]" />
+                        {formatDate(request.donationDate)}{" "}
+                        at {request.donationTime}
+                      </p>
+                    </div>
+
+                    {/* Pending Request Actions */}
+                    {isPendingRequest && (
+                      <div className="mt-7 grid grid-cols-3 gap-2 border-t border-[#F0E5E2] pt-5">
+                        <Link
+                          href={`/donation-requests/${request._id}`}
+                          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] border border-[#EADAD7] bg-white px-2 text-xs font-bold text-[#1F2937] transition-colors hover:bg-[#FFF7F5]"
+                        >
+                          <Eye className="size-4" />
+                          View
+                        </Link>
+
+                        <Link
+                          href={`/dashboard/edit-donation-request/${request._id}`}
+                          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] border border-[#F1CBC7] bg-[#FFF7F5] px-2 text-xs font-bold text-[#B91C1C] transition-colors hover:bg-[#FFF0EE]"
+                        >
+                          <Pencil className="size-4" />
+                          Edit
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleDelete(request)
+                          }
+                          disabled={deletingId !== null}
+                          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] bg-[#B91C1C] px-2 text-xs font-bold text-white transition-colors hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label={`Delete request for ${request.recipientName}`}
+                        >
+                          {isDeleting ? (
+                            <>
+                              <LoaderCircle className="size-4 animate-spin" />
+                              Wait
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 className="size-4" />
+                              Delete
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Other statuses are read-only */}
+                    {!isPendingRequest && (
+                      <p className="mt-7 border-t border-[#F0E5E2] pt-4 text-xs leading-6 text-[#64748B]">
+                        This request can no longer be
+                        edited or deleted.
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
             </div>
 
+            {/* Pagination */}
             {totalPages > 1 && (
               <nav
                 aria-label="My donation requests pagination"
@@ -359,8 +553,14 @@ export default function MyDonationRequestsPage() {
               >
                 <button
                   type="button"
-                  disabled={page <= 1 || isLoading}
-                  onClick={() => setPage((current) => current - 1)}
+                  disabled={
+                    page <= 1 ||
+                    isLoading ||
+                    deletingId !== null
+                  }
+                  onClick={() =>
+                    setPage((current) => current - 1)
+                  }
                   className="min-h-11 rounded-[5px] border border-[#EADAD7] bg-white px-5 text-sm font-semibold disabled:opacity-40"
                 >
                   Previous
@@ -372,8 +572,14 @@ export default function MyDonationRequestsPage() {
 
                 <button
                   type="button"
-                  disabled={page >= totalPages || isLoading}
-                  onClick={() => setPage((current) => current + 1)}
+                  disabled={
+                    page >= totalPages ||
+                    isLoading ||
+                    deletingId !== null
+                  }
+                  onClick={() =>
+                    setPage((current) => current + 1)
+                  }
                   className="min-h-11 rounded-[5px] bg-[#B91C1C] px-5 text-sm font-semibold text-white disabled:opacity-40"
                 >
                   Next

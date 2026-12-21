@@ -78,7 +78,7 @@ function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className={labelStyles}>
         <span className="inline-flex items-center gap-2">
           <Icon className="size-4 text-[#B91C1C]" />
@@ -98,6 +98,7 @@ export default function CreateDonationRequestPage() {
   const [form, setForm] = useState<RequestForm>(
     initialForm
   );
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -116,6 +117,7 @@ export default function CreateDonationRequestPage() {
       ...previous,
       [field]: value,
     }));
+
     setError("");
   }
 
@@ -415,27 +417,31 @@ export default function CreateDonationRequestPage() {
                   />
                 </FormField>
 
-                <FormField
-                  id="hospital-name"
-                  label="Hospital Name"
-                  icon={Hospital}
-                >
-                  <input
+                {/* Hospital occupies a full row */}
+                <div className="sm:col-span-2">
+                  <FormField
                     id="hospital-name"
-                    required
-                    maxLength={150}
-                    value={form.hospitalName}
-                    onChange={(event) =>
-                      updateField(
-                        "hospitalName",
-                        event.target.value
-                      )
-                    }
-                    placeholder="Hospital or clinic name"
-                    className={inputStyles}
-                  />
-                </FormField>
+                    label="Hospital Name"
+                    icon={Hospital}
+                  >
+                    <input
+                      id="hospital-name"
+                      required
+                      maxLength={200}
+                      value={form.hospitalName}
+                      onChange={(event) =>
+                        updateField(
+                          "hospitalName",
+                          event.target.value
+                        )
+                      }
+                      placeholder="Hospital or clinic name"
+                      className={inputStyles}
+                    />
+                  </FormField>
+                </div>
 
+                {/* Date and Time are side by side */}
                 <FormField
                   id="donation-date"
                   label="Donation Date"
@@ -486,7 +492,7 @@ export default function CreateDonationRequestPage() {
                   id="full-address"
                   required
                   rows={3}
-                  maxLength={300}
+                  maxLength={500}
                   value={form.fullAddress}
                   onChange={(event) =>
                     updateField(
@@ -508,7 +514,7 @@ export default function CreateDonationRequestPage() {
                   id="request-message"
                   required
                   rows={4}
-                  maxLength={1000}
+                  maxLength={2000}
                   value={form.requestMessage}
                   onChange={(event) =>
                     updateField(
