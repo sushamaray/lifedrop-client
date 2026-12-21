@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import HowItWorks from "@/components/home/how-it-works";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -33,8 +34,8 @@ const benefits = [
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
+      {/* Hero Section */}
       <section className="relative isolate overflow-hidden bg-[#FFF7F5]">
-        {/* Decorative Background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-[#F9DEDA]/60 blur-3xl"
@@ -67,7 +68,6 @@ export default function Home() {
                 community, and be part of a life-saving journey.
               </p>
 
-              {/* CTA Buttons */}
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/register"
@@ -87,7 +87,6 @@ export default function Home() {
                 </Link>
               </div>
 
-              {/* Benefits */}
               <div className="mt-11 flex flex-wrap gap-x-6 gap-y-4 border-t border-[#EADAD7] pt-7">
                 {benefits.map((benefit) => {
                   const Icon = benefit.icon;
@@ -108,7 +107,6 @@ export default function Home() {
             {/* Right Visual */}
             <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
               <div className="relative flex aspect-square items-center justify-center">
-                {/* Background Circles */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-[8%] rounded-full border border-[#F0C9C5] bg-[#FBE8E5]/70"
@@ -124,7 +122,6 @@ export default function Home() {
                   className="absolute inset-[24%] rounded-full bg-white/80 shadow-[0_20px_80px_rgba(185,28,28,0.09)]"
                 />
 
-                {/* Decorative Droplets */}
                 <Droplet
                   aria-hidden="true"
                   className="absolute left-[14%] top-[22%] size-7 -rotate-12 fill-[#F5BBB4] text-[#F5BBB4]"
@@ -140,7 +137,6 @@ export default function Home() {
                   className="absolute right-[17%] top-[18%] size-6 fill-[#F5BBB4] text-[#F5BBB4]"
                 />
 
-                {/* Main Heart Visual */}
                 <div className="relative z-10 flex size-[45%] items-center justify-center rounded-full bg-[#B91C1C] shadow-[0_24px_65px_rgba(185,28,28,0.3)]">
                   <HeartPulse
                     aria-hidden="true"
@@ -149,7 +145,7 @@ export default function Home() {
                   />
                 </div>
 
-                {/* Floating Card: Community */}
+                {/* Community Card */}
                 <div className="absolute left-0 top-[9%] z-20 flex max-w-[190px] items-center gap-3 rounded-[8px] border border-[#F0DFDC] bg-white p-3 shadow-[0_12px_35px_rgba(31,41,55,0.08)] sm:p-4">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
                     <Users className="size-5 text-[#B91C1C]" />
@@ -166,7 +162,7 @@ export default function Home() {
                   </span>
                 </div>
 
-                {/* Floating Card: Blood Group */}
+                {/* Blood Group Card */}
                 <div className="absolute right-0 top-[35%] z-20 flex items-center gap-3 rounded-[8px] border border-[#F0DFDC] bg-white px-3 py-3 shadow-[0_12px_35px_rgba(31,41,55,0.08)] sm:px-4">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
                     <Droplet className="size-6 fill-[#B91C1C] text-[#B91C1C]" />
@@ -183,7 +179,7 @@ export default function Home() {
                   </span>
                 </div>
 
-                {/* Floating Card: Hope */}
+                {/* Hope Card */}
                 <div className="absolute bottom-[9%] left-[5%] z-20 flex items-center gap-3 rounded-[8px] border border-[#F0DFDC] bg-white px-4 py-3 shadow-[0_12px_35px_rgba(31,41,55,0.08)]">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-[#EAF6ED]">
                     <CheckCircle2 className="size-5 text-[#288451]" />
@@ -205,7 +201,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Small Introductory Strip */}
+      {/* Introductory Strip */}
       <section className="border-y border-[#EADAD7] bg-white">
         <div className="lifedrop-container grid gap-6 py-9 md:grid-cols-3 md:gap-8">
           <div className="flex items-start gap-3">
@@ -217,7 +213,6 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Become a Donor
               </h2>
-
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Join a community that cares.
               </p>
@@ -233,7 +228,6 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Make a Difference
               </h2>
-
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Your kindness can offer someone hope.
               </p>
@@ -249,7 +243,6 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Save Lives Together
               </h2>
-
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Every drop gives a new reason to hope.
               </p>
@@ -257,6 +250,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* How LifeDrop Works */}
+      <HowItWorks />
     </div>
   );
 }
