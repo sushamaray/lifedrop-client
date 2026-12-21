@@ -11,7 +11,7 @@
 
   /* LifeDrop Typography */
   --font-sans: var(--font-parkinsans), Arial, sans-serif;
-  --font-heading: var(--font-bricolage), Arial, sans-serif;
+  --font-heading: var(--font-parkinsans), Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
 
   --color-sidebar-ring: var(--sidebar-ring);
@@ -172,7 +172,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* All headings use Bricolage Grotesque */
+  /* All headings use Parkinsans */
   h1,
   h2,
   h3,

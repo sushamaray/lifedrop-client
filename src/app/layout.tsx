@@ -1,11 +1,8 @@
 
 import type { Metadata } from "next";
-import {
-  Geist_Mono,
-  Bricolage_Grotesque,
-  Parkinsans,
-} from "next/font/google";
+import { Geist_Mono, Parkinsans } from "next/font/google";
 import Navbar from "@/components/layout/navbar";
+import Footer from "@/components/layout/footer";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -13,16 +10,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  display: "swap",
-});
-
 const parkinsans = Parkinsans({
   variable: "--font-parkinsans",
   subsets: ["latin"],
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -45,11 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistMono.variable} ${bricolage.variable} ${parkinsans.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${parkinsans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Navbar />
         <main className="flex flex-1 flex-col">{children}</main>
+        <Footer />
       </body>
     </html>
   );
