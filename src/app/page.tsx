@@ -1,6 +1,9 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import HowItWorks from "@/components/home/how-it-works";
+import DonationRequestsPreview from "@/components/home/donation-requests-preview";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -30,6 +33,34 @@ const benefits = [
     label: "Make a difference",
   },
 ];
+
+function DonationRequestsLoading() {
+  return (
+    <section
+      aria-label="Loading donation requests"
+      className="bg-[#FFF7F5] py-20 md:py-28"
+    >
+      <div className="lifedrop-container">
+        <div className="h-7 w-40 animate-pulse rounded-[5px] bg-[#F1CBC7]" />
+
+        <div className="mt-6 h-10 max-w-md animate-pulse rounded-[5px] bg-[#F1CBC7]" />
+
+        <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-80 animate-pulse rounded-[8px] border border-[#EADAD7] bg-white"
+            />
+          ))}
+        </div>
+
+        <p className="mt-5 font-sans text-sm text-[#64748B]">
+          Loading donation requests...
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -68,6 +99,7 @@ export default function Home() {
                 community, and be part of a life-saving journey.
               </p>
 
+              {/* CTA Buttons */}
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/register"
@@ -87,6 +119,7 @@ export default function Home() {
                 </Link>
               </div>
 
+              {/* Benefits */}
               <div className="mt-11 flex flex-wrap gap-x-6 gap-y-4 border-t border-[#EADAD7] pt-7">
                 {benefits.map((benefit) => {
                   const Icon = benefit.icon;
@@ -107,6 +140,7 @@ export default function Home() {
             {/* Right Visual */}
             <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
               <div className="relative flex aspect-square items-center justify-center">
+                {/* Background Circles */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-[8%] rounded-full border border-[#F0C9C5] bg-[#FBE8E5]/70"
@@ -122,6 +156,7 @@ export default function Home() {
                   className="absolute inset-[24%] rounded-full bg-white/80 shadow-[0_20px_80px_rgba(185,28,28,0.09)]"
                 />
 
+                {/* Decorative Icons */}
                 <Droplet
                   aria-hidden="true"
                   className="absolute left-[14%] top-[22%] size-7 -rotate-12 fill-[#F5BBB4] text-[#F5BBB4]"
@@ -137,6 +172,7 @@ export default function Home() {
                   className="absolute right-[17%] top-[18%] size-6 fill-[#F5BBB4] text-[#F5BBB4]"
                 />
 
+                {/* Main Heart Visual */}
                 <div className="relative z-10 flex size-[45%] items-center justify-center rounded-full bg-[#B91C1C] shadow-[0_24px_65px_rgba(185,28,28,0.3)]">
                   <HeartPulse
                     aria-hidden="true"
@@ -213,6 +249,7 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Become a Donor
               </h2>
+
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Join a community that cares.
               </p>
@@ -228,6 +265,7 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Make a Difference
               </h2>
+
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Your kindness can offer someone hope.
               </p>
@@ -243,6 +281,7 @@ export default function Home() {
               <h2 className="font-sans text-sm font-bold text-[#1F2937]">
                 Save Lives Together
               </h2>
+
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
                 Every drop gives a new reason to hope.
               </p>
@@ -253,6 +292,11 @@ export default function Home() {
 
       {/* How LifeDrop Works */}
       <HowItWorks />
+
+      {/* Latest Pending Donation Requests */}
+      <Suspense fallback={<DonationRequestsLoading />}>
+        <DonationRequestsPreview />
+      </Suspense>
     </div>
   );
 }
