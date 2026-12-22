@@ -1,8 +1,10 @@
 
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist_Mono, Parkinsans } from "next/font/google";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
+
+import SiteShell from "@/components/layout/site-shell";
+
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -33,16 +35,31 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistMono.variable} ${parkinsans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Navbar />
-        <main className="flex flex-1 flex-col">{children}</main>
-        <Footer />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#FFF7F5]">
+              <div className="flex flex-col items-center gap-4">
+                <div className="size-9 animate-spin rounded-full border-4 border-[#F3D5D5] border-t-[#B91C1C]" />
+
+                <p className="text-sm text-[#64748B]">
+                  Loading LifeDrop...
+                </p>
+              </div>
+            </div>
+          }
+        >
+          <SiteShell>{children}</SiteShell>
+        </Suspense>
       </body>
     </html>
   );
