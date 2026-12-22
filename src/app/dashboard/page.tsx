@@ -238,8 +238,8 @@ export default function DashboardPage() {
               </h3>
 
               <p className={cardDescriptionStyles}>
-                Your account information and
-                membership details.
+                View and update your account information
+                and membership details.
               </p>
 
               <div className="mt-5 space-y-2 border-t border-[#F0E5E2] pt-4">
@@ -259,6 +259,15 @@ export default function DashboardPage() {
                   </span>
                 </p>
               </div>
+
+              {/* New Profile Navigation */}
+              <Link
+                href="/dashboard/profile"
+                className={primaryLinkStyles}
+              >
+                View / Edit Profile
+                <ArrowRight className="size-4" />
+              </Link>
             </article>
 
             {/* Browse Requests */}
