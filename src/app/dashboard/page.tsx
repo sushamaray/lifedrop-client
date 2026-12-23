@@ -18,6 +18,7 @@ import {
 } from "@/lib/authenticated-api";
 
 import ConfirmationModal from "@/components/shared/confirmation-modal";
+import DashboardStatistics from "@/components/dashboard/dashboard-statistics";
 
 import DonationRequestsTable, {
   type DonationRequest,
@@ -509,6 +510,15 @@ export default function DashboardPage() {
             . Manage your LifeDrop activities from here.
           </p>
         </div>
+
+        {/* Admin and Volunteer Statistics */}
+        {accountStatus === "active" &&
+          (role === "admin" || role === "volunteer") && (
+            <DashboardStatistics
+              key={`${user.id}:${role}`}
+              role={role}
+            />
+          )}
 
         {/* Donor Quick Actions */}
         {role === "donor" && (

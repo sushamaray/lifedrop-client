@@ -264,7 +264,7 @@ export default function DashboardSidebar({
               <LogOut className="size-5" />
             )}
 
-            {isSigningOut ? "Signing out..." : "Logout"}
+            {isSigningOut ? "Signing out..." : "Sign Out"}
           </button>
 
           {logoutError && (
