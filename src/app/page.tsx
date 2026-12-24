@@ -100,7 +100,7 @@ export default function Home() {
               </p>
 
               {/* CTA Buttons */}
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/register"
                   className="inline-flex min-h-13 items-center justify-center gap-2.5 rounded-[6px] border border-[#B91C1C] bg-[#B91C1C] px-7 font-sans text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#991B1B] hover:shadow-md"
@@ -108,6 +108,15 @@ export default function Home() {
                   <HeartHandshake className="size-5" />
                   Become a Donor
                   <ArrowUpRight className="size-4" />
+                </Link>
+
+                <Link
+                  href="/search-donors"
+                  className="inline-flex min-h-13 items-center justify-center gap-2.5 rounded-[6px] border border-[#EADAD7] bg-white px-7 font-sans text-sm font-semibold text-[#1F2937] transition-all hover:-translate-y-0.5 hover:border-[#D8A5A0] hover:bg-[#FFF0EE]"
+                >
+                  <Users className="size-5 text-[#B91C1C]" />
+                  Search Donors
+                  <ArrowRight className="size-4" />
                 </Link>
 
                 <Link
