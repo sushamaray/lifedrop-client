@@ -10,6 +10,7 @@ import { signOut } from "@/lib/auth-client";
 import {
   LayoutDashboard,
   UserRound,
+  Users,
   ClipboardList,
   PlusCircle,
   Droplets,
@@ -54,6 +55,14 @@ const donorLinks = [
   },
 ];
 
+const adminLinks = [
+  {
+    label: "All Users",
+    href: "/dashboard/all-users",
+    icon: Users,
+  },
+];
+
 export default function DashboardSidebar({
   role,
   name,
@@ -69,7 +78,9 @@ export default function DashboardSidebar({
   const links =
     role === "donor"
       ? [...commonLinks, ...donorLinks]
-      : commonLinks;
+      : role === "admin"
+        ? [...commonLinks, ...adminLinks]
+        : commonLinks;
 
   function isActive(href: string) {
     if (href === "/dashboard") {
@@ -246,7 +257,7 @@ export default function DashboardSidebar({
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex min-h-12 items-center gap-3 rounded-[6px] px-3 text-sm font-semibold text-[#64748B] transition-colors hover:bg-[#FFF7F5] hover:text-[#B91C1C]"
+            className="flex min-h-12 items-center gap-3 rounded-[6px] px-3 py-3 text-sm font-semibold text-[#64748B] transition-colors hover:bg-[#FFF7F5] hover:text-[#B91C1C]"
           >
             <House className="size-5" />
             Back to Home
