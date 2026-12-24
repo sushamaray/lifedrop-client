@@ -54,7 +54,15 @@ function getInitials(name: string): string {
 export default function Navbar() {
   const router = useRouter();
 
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending: isSessionPending } = useSession();
+
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const isPending = !isMounted || isSessionPending;
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -171,7 +179,7 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-2 lg:flex">
-          {navigation.map((item) => (
+          {navigation.filter((item) => item.href !== "/funding" || isAuthenticated).map((item) => (
             <Link key={item.href} href={item.href} className={navLinkStyles}>
               {item.label}
             </Link>
@@ -302,7 +310,7 @@ export default function Navbar() {
           className="border-t border-[#EADAD7] bg-white shadow-sm lg:hidden"
         >
           <div className="lifedrop-container flex flex-col gap-1 py-4">
-            {navigation.map((item) => (
+            {navigation.filter((item) => item.href !== "/funding" || isAuthenticated).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
