@@ -1,6 +1,11 @@
 
 "use client";
 
+import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -152,16 +157,13 @@ export default function DonationRequestFilters({
               District
             </label>
 
-            <input
+            <DistrictSelect
               id="filter-district"
-              name="district"
-              type="text"
               value={selectedDistrict}
-              onChange={(event) =>
-                setSelectedDistrict(event.target.value)
-              }
-              placeholder="e.g. Dhaka"
-              maxLength={100}
+              onChange={(value) => { setSelectedDistrict(value); setSelectedUpazila(""); }}
+              placeholder="All Districts"
+              name="district"
+              preserveExistingValue
               className={inputClassName}
             />
           </div>
@@ -174,16 +176,14 @@ export default function DonationRequestFilters({
               Upazila
             </label>
 
-            <input
+            <UpazilaSelect
               id="filter-upazila"
-              name="upazila"
-              type="text"
               value={selectedUpazila}
-              onChange={(event) =>
-                setSelectedUpazila(event.target.value)
-              }
-              placeholder="e.g. Dhanmondi"
-              maxLength={100}
+              onChange={(value) => setSelectedUpazila(value)}
+              district={selectedDistrict}
+              placeholder="All Upazilas"
+              name="upazila"
+              preserveExistingValue
               className={inputClassName}
             />
           </div>

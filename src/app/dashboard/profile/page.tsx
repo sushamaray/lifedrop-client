@@ -1,6 +1,11 @@
 
 "use client";
 
+import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
+
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -478,17 +483,13 @@ export default function ProfilePage() {
                       >
                         District
                       </label>
-                      <input
+                      <DistrictSelect
                         id="profile-district"
-                        required
-                        maxLength={100}
                         value={form.district}
-                        onChange={(event) =>
-                          setForm((previous) => ({
-                            ...previous,
-                            district: event.target.value,
-                          }))
-                        }
+                        onChange={(value) => setForm((previous) => ({ ...previous, district: value, upazila: "" }))}
+                        required
+                        disabled={isSaving}
+                        preserveExistingValue
                         className={inputStyles}
                       />
                     </div>
@@ -500,17 +501,14 @@ export default function ProfilePage() {
                       >
                         Upazila
                       </label>
-                      <input
+                      <UpazilaSelect
                         id="profile-upazila"
-                        required
-                        maxLength={100}
                         value={form.upazila}
-                        onChange={(event) =>
-                          setForm((previous) => ({
-                            ...previous,
-                            upazila: event.target.value,
-                          }))
-                        }
+                        onChange={(value) => setForm((previous) => ({ ...previous, upazila: value }))}
+                        district={form.district}
+                        required
+                        disabled={isSaving}
+                        preserveExistingValue
                         className={inputStyles}
                       />
                     </div>

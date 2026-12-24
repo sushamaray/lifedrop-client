@@ -1,4 +1,9 @@
-﻿"use client";
+"use client";
+
+import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
 
 import {
   useEffect,
@@ -102,7 +107,7 @@ export default function EditDonationRequestPage() {
     user?.status === "active";
 
   const backPath = isAdmin
-    ? "/dashboard/all-donation-requests"
+    ? "/dashboard/all-blood-donation-request"
     : "/dashboard/my-donation-requests";
 
   const backLabel = isAdmin
@@ -256,6 +261,9 @@ export default function EditDonationRequestPage() {
         ? {
             ...previous,
             [field]: value,
+            ...(field === "recipientDistrict"
+              ? { recipientUpazila: "" }
+              : {}),
           }
         : previous
     );
@@ -537,18 +545,13 @@ export default function EditDonationRequestPage() {
                     Recipient District
                   </label>
 
-                  <input
+                  <DistrictSelect
                     id="edit-district"
-                    required
-                    maxLength={100}
-                    disabled={isSubmitting}
                     value={form.recipientDistrict}
-                    onChange={(event) =>
-                      updateField(
-                        "recipientDistrict",
-                        event.target.value
-                      )
-                    }
+                    onChange={(value) => updateField("recipientDistrict", value)}
+                    required
+                    disabled={isSubmitting}
+                    preserveExistingValue
                     className={inputStyles}
                   />
                 </div>
@@ -561,18 +564,14 @@ export default function EditDonationRequestPage() {
                     Recipient Upazila
                   </label>
 
-                  <input
+                  <UpazilaSelect
                     id="edit-upazila"
-                    required
-                    maxLength={100}
-                    disabled={isSubmitting}
                     value={form.recipientUpazila}
-                    onChange={(event) =>
-                      updateField(
-                        "recipientUpazila",
-                        event.target.value
-                      )
-                    }
+                    onChange={(value) => updateField("recipientUpazila", value)}
+                    district={form.recipientDistrict}
+                    required
+                    disabled={isSubmitting}
+                    preserveExistingValue
                     className={inputStyles}
                   />
                 </div>

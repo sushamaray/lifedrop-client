@@ -1,6 +1,11 @@
 
 "use client";
 
+import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
+
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
@@ -83,6 +88,9 @@ export default function RegisterPage() {
     setForm((previous) => ({
       ...previous,
       [field]: value,
+      ...(field === "district"
+        ? { upazila: "" }
+        : {}),
     }));
 
     if (error) {
@@ -502,19 +510,12 @@ export default function RegisterPage() {
                   <div className="relative">
                     <MapPin className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#94A3B8]" />
 
-                    <input
+                    <DistrictSelect
                       id="register-district"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="e.g. Dhaka"
                       value={form.district}
-                      onChange={(event) =>
-                        updateField(
-                          "district",
-                          event.target.value
-                        )
-                      }
+                      onChange={(value) => updateField("district", value)}
+                      required
+                      disabled={isSubmitting}
                       className={`${inputClassName} pl-11`}
                     />
                   </div>
@@ -531,19 +532,13 @@ export default function RegisterPage() {
                   <div className="relative">
                     <MapPin className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#94A3B8]" />
 
-                    <input
+                    <UpazilaSelect
                       id="register-upazila"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="e.g. Dhanmondi"
                       value={form.upazila}
-                      onChange={(event) =>
-                        updateField(
-                          "upazila",
-                          event.target.value
-                        )
-                      }
+                      onChange={(value) => updateField("upazila", value)}
+                      district={form.district}
+                      required
+                      disabled={isSubmitting}
                       className={`${inputClassName} pl-11`}
                     />
                   </div>

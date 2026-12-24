@@ -55,7 +55,7 @@ const donorLinks = [
 ];
 
 const managementLinks = [
-  { label: "All Donation Requests", href: "/dashboard/all-donation-requests", icon: ClipboardList },
+  { label: "All Donation Requests", href: "/dashboard/all-blood-donation-request", icon: ClipboardList },
 ];
 
 const adminLinks = [
@@ -92,7 +92,7 @@ export default function DashboardSidebar({
 
     if (
       ((role === "donor" && href === "/dashboard/my-donation-requests") ||
-        (role === "admin" && href === "/dashboard/all-donation-requests")) &&
+        (role === "admin" && href === "/dashboard/all-blood-donation-request")) &&
       pathname.startsWith("/dashboard/edit-donation-request/")
     ) {
       return true;

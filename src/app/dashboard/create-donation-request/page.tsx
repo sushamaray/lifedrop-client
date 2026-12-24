@@ -1,6 +1,11 @@
 
 "use client";
 
+import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
+
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -116,6 +121,9 @@ export default function CreateDonationRequestPage() {
     setForm((previous) => ({
       ...previous,
       [field]: value,
+      ...(field === "recipientDistrict"
+        ? { recipientUpazila: "" }
+        : {}),
     }));
 
     setError("");
@@ -380,18 +388,12 @@ export default function CreateDonationRequestPage() {
                   label="Recipient District"
                   icon={MapPin}
                 >
-                  <input
+                  <DistrictSelect
                     id="recipient-district"
-                    required
-                    maxLength={100}
                     value={form.recipientDistrict}
-                    onChange={(event) =>
-                      updateField(
-                        "recipientDistrict",
-                        event.target.value
-                      )
-                    }
-                    placeholder="e.g. Dhaka"
+                    onChange={(value) => updateField("recipientDistrict", value)}
+                    required
+                    disabled={isSubmitting}
                     className={inputStyles}
                   />
                 </FormField>
@@ -401,18 +403,13 @@ export default function CreateDonationRequestPage() {
                   label="Recipient Upazila"
                   icon={MapPin}
                 >
-                  <input
+                  <UpazilaSelect
                     id="recipient-upazila"
-                    required
-                    maxLength={100}
                     value={form.recipientUpazila}
-                    onChange={(event) =>
-                      updateField(
-                        "recipientUpazila",
-                        event.target.value
-                      )
-                    }
-                    placeholder="e.g. Savar"
+                    onChange={(value) => updateField("recipientUpazila", value)}
+                    district={form.recipientDistrict}
+                    required
+                    disabled={isSubmitting}
                     className={inputStyles}
                   />
                 </FormField>

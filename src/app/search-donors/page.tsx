@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  DistrictSelect,
+  UpazilaSelect,
+} from "@/components/shared/location-select";
+
+import {
   useEffect,
   useRef,
   useState,
@@ -300,7 +305,7 @@ export default function SearchDonorsPage() {
       !cleanFilters.upazila
     ) {
       setError(
-        "Please select a blood group and enter both district and upazila."
+        "Please select a blood group, district and upazila."
       );
       return;
     }
@@ -440,18 +445,10 @@ export default function SearchDonorsPage() {
                   </span>
                 </label>
 
-                <input
+                <DistrictSelect
                   id="search-district"
-                  type="text"
                   value={filters.district}
-                  onChange={(event) =>
-                    updateFilter(
-                      "district",
-                      event.target.value
-                    )
-                  }
-                  placeholder="e.g. Dhaka"
-                  maxLength={100}
+                  onChange={(value) => updateFilter("district", value)}
                   required
                   disabled={isLoading}
                   className={inputClassName}
@@ -470,23 +467,13 @@ export default function SearchDonorsPage() {
                   </span>
                 </label>
 
-                <input
+                <UpazilaSelect
                   id="search-upazila"
-                  type="text"
                   value={filters.upazila}
-                  onChange={(event) =>
-                    updateFilter(
-                      "upazila",
-                      event.target.value
-                    )
-                  }
-                  placeholder="e.g. Savar"
-                  maxLength={100}
+                  onChange={(value) => updateFilter("upazila", value)}
+                  district={filters.district}
                   required
-                  disabled={
-                    isLoading ||
-                    !filters.district.trim()
-                  }
+                  disabled={isLoading}
                   className={inputClassName}
                 />
               </div>
@@ -553,7 +540,7 @@ export default function SearchDonorsPage() {
               </h2>
 
               <p className="mx-auto mt-3 max-w-md font-sans text-sm leading-7 text-[#64748B]">
-                Select a blood group, enter your
+                Select a blood group, choose your
                 district and upazila, and click Search
                 Donors to see matching community
                 members.
