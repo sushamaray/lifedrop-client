@@ -1,15 +1,13 @@
-﻿
-"use client";
+﻿"use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-
-import { useSession } from "@/lib/auth-client";
-import {
-  ApiRequestError,
-  authenticatedFetch,
-} from "@/lib/authenticated-api";
 
 import {
   ArrowLeft,
@@ -19,6 +17,12 @@ import {
   Pencil,
   ShieldCheck,
 } from "lucide-react";
+
+import { useSession } from "@/lib/auth-client";
+import {
+  ApiRequestError,
+  authenticatedFetch,
+} from "@/lib/authenticated-api";
 
 const BLOOD_GROUPS = [
   "A+",
@@ -43,33 +47,28 @@ interface RequestForm {
   requestMessage: string;
 }
 
-interface OwnDonationRequest extends RequestForm {
+interface DonationRequestDetails extends RequestForm {
   _id: string;
+  requesterId?: string;
   status: "pending" | "inprogress" | "done" | "canceled";
 }
 
-interface OwnRequestsResponse {
-  success: boolean;
-  data: OwnDonationRequest[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
 const inputStyles =
-  "h-12 w-full rounded-[6px] border border-[#EADAD7] bg-white px-4 text-sm text-[#1F2937] outline-none transition-colors placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/10";
+  "h-12 w-full rounded-[6px] border border-[#EADAD7] bg-white px-4 text-sm text-[#1F2937] outline-none transition-colors placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/10 disabled:opacity-60";
 
 const labelStyles =
   "mb-2 block text-sm font-semibold text-[#1F2937]";
+
+const backButtonStyles =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[#EADAD7] bg-white px-5 text-sm font-semibold text-[#1F2937] hover:bg-[#FFF0EE]";
 
 function isValidId(value: string): boolean {
   return /^[a-f\d]{24}$/i.test(value);
 }
 
-function toForm(request: OwnDonationRequest): RequestForm {
+function toForm(
+  request: DonationRequestDetails
+): RequestForm {
   return {
     recipientName: request.recipientName,
     bloodGroup: request.bloodGroup,
@@ -83,58 +82,6 @@ function toForm(request: OwnDonationRequest): RequestForm {
   };
 }
 
-// The backend currently exposes a paginated own-requests
-// endpoint rather than a single private request endpoint.
-// Search authenticated pages until the requested ID is found.
-async function findOwnRequest(
-  id: string
-): Promise<OwnDonationRequest | null> {
-  let page = 1;
-
-  while (true) {
-    const response = await authenticatedFetch(
-      `/api/donation-requests/my?page=${page}&limit=100`
-    );
-
-    if (!response.ok) {
-      throw new ApiRequestError(
-        response.status === 401
-          ? "Your session has expired. Please sign in again."
-          : response.status === 403
-            ? "You do not have permission to access this request."
-            : "Unable to load donation request.",
-        response.status
-      );
-    }
-
-    const result: OwnRequestsResponse =
-      await response.json();
-
-    if (
-      !result.success ||
-      !Array.isArray(result.data) ||
-      !result.pagination ||
-      !Number.isSafeInteger(result.pagination.totalPages)
-    ) {
-      throw new Error("Invalid donation request response.");
-    }
-
-    const matchedRequest = result.data.find(
-      (request) => request._id === id
-    );
-
-    if (matchedRequest) {
-      return matchedRequest;
-    }
-
-    if (page >= result.pagination.totalPages) {
-      return null;
-    }
-
-    page += 1;
-  }
-}
-
 export default function EditDonationRequestPage() {
   const router = useRouter();
   const params = useParams();
@@ -145,21 +92,34 @@ export default function EditDonationRequestPage() {
   const { data: session, isPending } = useSession();
 
   const user = session?.user;
+  const userId = user?.id;
+  const isAdmin = user?.role === "admin";
 
   const canAccess =
     !isPending &&
     Boolean(session?.session && user) &&
-    user?.role === "donor" &&
+    (user?.role === "donor" || isAdmin) &&
     user?.status === "active";
 
-  const [form, setForm] = useState<RequestForm | null>(
-    null
-  );
+  const backPath = isAdmin
+    ? "/dashboard/all-donation-requests"
+    : "/dashboard/my-donation-requests";
+
+  const backLabel = isAdmin
+    ? "Back to All Requests"
+    : "Back to My Requests";
+
+  const [form, setForm] =
+    useState<RequestForm | null>(null);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] =
     useState(false);
+
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
+
+  const submitLock = useRef(false);
 
   useEffect(() => {
     if (!isPending && !session?.session) {
@@ -168,51 +128,101 @@ export default function EditDonationRequestPage() {
   }, [isPending, session?.session, router]);
 
   useEffect(() => {
-    if (isPending) {
-      return;
-    }
+    if (isPending) return;
 
     if (!canAccess) {
+      setForm(null);
       setIsLoading(false);
       return;
     }
 
     if (!isValidId(requestId)) {
+      setForm(null);
       setLoadError("Invalid donation request ID.");
       setIsLoading(false);
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
 
     async function loadRequest() {
       setIsLoading(true);
       setLoadError("");
+      setError("");
+      setForm(null);
 
       try {
-        const request = await findOwnRequest(requestId);
+        const response = await authenticatedFetch(
+          `/api/donation-requests/${requestId}/details`,
+          {
+            signal: controller.signal,
+          }
+        );
 
-        if (cancelled) {
-          return;
+        const result = await response
+          .json()
+          .catch(() => null);
+
+        if (controller.signal.aborted) return;
+
+        if (!response.ok || !result?.success) {
+          let message =
+            result?.message ||
+            "Unable to load donation request.";
+
+          if (response.status === 401) {
+            message =
+              "Your session has expired. Please sign in again.";
+          } else if (response.status === 403) {
+            message =
+              "You do not have permission to edit this request.";
+          } else if (response.status === 404) {
+            message =
+              "This donation request was not found.";
+          }
+
+          throw new ApiRequestError(
+            message,
+            response.status
+          );
         }
 
-        if (!request) {
-          setLoadError(
-            "This donation request was not found in your account."
+        const request =
+          result.data as DonationRequestDetails;
+
+        if (!request || request._id !== requestId) {
+          throw new Error(
+            "Invalid donation request response."
           );
-          return;
+        }
+
+        if (!isAdmin && request.requesterId !== userId) {
+          throw new Error(
+            "You can only edit your own donation requests."
+          );
         }
 
         if (request.status !== "pending") {
-          setLoadError(
+          throw new Error(
             "Only pending donation requests can be edited."
           );
-          return;
         }
 
-        setForm(toForm(request));
+        const nextForm = toForm(request);
+
+        if (
+          Object.values(nextForm).some(
+            (value) => typeof value !== "string"
+          )
+        ) {
+          throw new Error(
+            "Invalid donation request information."
+          );
+        }
+
+        setForm(nextForm);
       } catch (caughtError) {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoadError(
             caughtError instanceof Error
               ? caughtError.message
@@ -220,7 +230,7 @@ export default function EditDonationRequestPage() {
           );
         }
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setIsLoading(false);
         }
       }
@@ -228,10 +238,14 @@ export default function EditDonationRequestPage() {
 
     void loadRequest();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [canAccess, isPending, requestId]);
+    return () => controller.abort();
+  }, [
+    canAccess,
+    isPending,
+    isAdmin,
+    requestId,
+    userId,
+  ]);
 
   function updateField(
     field: keyof RequestForm,
@@ -257,7 +271,7 @@ export default function EditDonationRequestPage() {
     if (
       !canAccess ||
       !form ||
-      isSubmitting ||
+      submitLock.current ||
       !isValidId(requestId)
     ) {
       return;
@@ -280,6 +294,7 @@ export default function EditDonationRequestPage() {
       return;
     }
 
+    submitLock.current = true;
     setIsSubmitting(true);
     setError("");
 
@@ -295,15 +310,14 @@ export default function EditDonationRequestPage() {
         }
       );
 
-      const result = await response.json().catch(
-        () => null
-      );
+      const result = await response
+        .json()
+        .catch(() => null);
 
       if (!response.ok || !result?.success) {
         let message =
-          typeof result?.message === "string"
-            ? result.message
-            : "Unable to update donation request.";
+          result?.message ||
+          "Unable to update donation request.";
 
         if (response.status === 401) {
           message =
@@ -322,7 +336,7 @@ export default function EditDonationRequestPage() {
         );
       }
 
-      router.push("/dashboard/my-donation-requests");
+      router.push(backPath);
       router.refresh();
     } catch (caughtError) {
       setError(
@@ -331,6 +345,7 @@ export default function EditDonationRequestPage() {
           : "Something went wrong. Please try again."
       );
     } finally {
+      submitLock.current = false;
       setIsSubmitting(false);
     }
   }
@@ -338,7 +353,13 @@ export default function EditDonationRequestPage() {
   if (isPending || (canAccess && isLoading)) {
     return (
       <main className="flex min-h-[65vh] flex-1 items-center justify-center bg-[#FFF7F5]">
-        <LoaderCircle className="size-9 animate-spin text-[#B91C1C]" />
+        <div className="flex flex-col items-center gap-4">
+          <LoaderCircle className="size-9 animate-spin text-[#B91C1C]" />
+
+          <p className="text-sm text-[#64748B]">
+            Loading donation request...
+          </p>
+        </div>
       </main>
     );
   }
@@ -354,12 +375,15 @@ export default function EditDonationRequestPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-7 text-[#64748B]">
-            Only active donor accounts can edit their
-            donation requests.
+            Only active donors and administrators can
+            edit donation requests according to their
+            permissions.
           </p>
 
           <Link
-            href={session?.session ? "/dashboard" : "/login"}
+            href={
+              session?.session ? "/dashboard" : "/login"
+            }
             className="mt-6 inline-flex min-h-11 items-center rounded-[5px] bg-[#B91C1C] px-6 text-sm font-bold text-white"
           >
             {session?.session
@@ -386,10 +410,10 @@ export default function EditDonationRequestPage() {
           </p>
 
           <Link
-            href="/dashboard/my-donation-requests"
+            href={backPath}
             className="mt-6 inline-flex min-h-11 items-center rounded-[5px] bg-[#B91C1C] px-6 text-sm font-bold text-white"
           >
-            Back to My Requests
+            {backLabel}
           </Link>
         </div>
       </main>
@@ -397,20 +421,22 @@ export default function EditDonationRequestPage() {
   }
 
   return (
-    <main className="flex flex-1 bg-[#FFF7F5] py-14 md:py-20">
-      <div className="lifedrop-container">
+    <main className="min-w-0 flex-1 bg-[#FFF7F5] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mx-auto w-full max-w-[1600px]">
         <Link
-          href="/dashboard/my-donation-requests"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[5px] border border-[#EADAD7] bg-white px-5 text-sm font-semibold text-[#1F2937] hover:bg-[#FFF0EE]"
+          href={backPath}
+          className={backButtonStyles}
         >
           <ArrowLeft className="size-4" />
-          Back to My Requests
+          {backLabel}
         </Link>
 
         <div className="mx-auto mt-10 max-w-4xl">
           <div className="mb-9">
             <span className="inline-flex rounded-[5px] border border-[#F1CBC7] bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#B91C1C]">
-              DONOR WORKSPACE
+              {isAdmin
+                ? "ADMIN WORKSPACE"
+                : "DONOR WORKSPACE"}
             </span>
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
@@ -421,14 +447,16 @@ export default function EditDonationRequestPage() {
             </h1>
 
             <p className="mt-4 text-sm leading-7 text-[#64748B] sm:text-base">
-              Update your pending donation request.
+              {isAdmin
+                ? "Update the selected pending donation request."
+                : "Update your pending donation request."}{" "}
               All fields are required.
             </p>
           </div>
 
           <div className="overflow-hidden rounded-[10px] border border-[#EADAD7] bg-white shadow-[0_12px_40px_rgba(31,41,55,0.04)]">
             <div className="flex items-center gap-3 border-b border-[#F0E5E2] p-6 sm:p-8">
-              <span className="flex size-11 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
                 <Pencil className="size-5 text-[#B91C1C]" />
               </span>
 
@@ -436,6 +464,7 @@ export default function EditDonationRequestPage() {
                 <h2 className="text-lg font-bold text-[#1F2937]">
                   Edit Donation Information
                 </h2>
+
                 <p className="mt-1 text-xs text-[#64748B]">
                   Request status: Pending
                 </p>
@@ -459,6 +488,7 @@ export default function EditDonationRequestPage() {
                     id="edit-recipient-name"
                     required
                     maxLength={100}
+                    disabled={isSubmitting}
                     value={form.recipientName}
                     onChange={(event) =>
                       updateField(
@@ -481,6 +511,7 @@ export default function EditDonationRequestPage() {
                   <select
                     id="edit-blood-group"
                     required
+                    disabled={isSubmitting}
                     value={form.bloodGroup}
                     onChange={(event) =>
                       updateField(
@@ -510,6 +541,7 @@ export default function EditDonationRequestPage() {
                     id="edit-district"
                     required
                     maxLength={100}
+                    disabled={isSubmitting}
                     value={form.recipientDistrict}
                     onChange={(event) =>
                       updateField(
@@ -533,6 +565,7 @@ export default function EditDonationRequestPage() {
                     id="edit-upazila"
                     required
                     maxLength={100}
+                    disabled={isSubmitting}
                     value={form.recipientUpazila}
                     onChange={(event) =>
                       updateField(
@@ -556,6 +589,7 @@ export default function EditDonationRequestPage() {
                     id="edit-hospital"
                     required
                     maxLength={200}
+                    disabled={isSubmitting}
                     value={form.hospitalName}
                     onChange={(event) =>
                       updateField(
@@ -579,6 +613,7 @@ export default function EditDonationRequestPage() {
                     id="edit-date"
                     type="date"
                     required
+                    disabled={isSubmitting}
                     value={form.donationDate}
                     onChange={(event) =>
                       updateField(
@@ -602,6 +637,7 @@ export default function EditDonationRequestPage() {
                     id="edit-time"
                     type="time"
                     required
+                    disabled={isSubmitting}
                     value={form.donationTime}
                     onChange={(event) =>
                       updateField(
@@ -627,6 +663,7 @@ export default function EditDonationRequestPage() {
                   required
                   rows={3}
                   maxLength={500}
+                  disabled={isSubmitting}
                   value={form.fullAddress}
                   onChange={(event) =>
                     updateField(
@@ -651,6 +688,7 @@ export default function EditDonationRequestPage() {
                   required
                   rows={4}
                   maxLength={2000}
+                  disabled={isSubmitting}
                   value={form.requestMessage}
                   onChange={(event) =>
                     updateField(
@@ -681,7 +719,7 @@ export default function EditDonationRequestPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-7 text-sm font-bold text-white transition-colors hover:bg-[#991B1B] disabled:opacity-60"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-7 text-sm font-bold text-white transition-colors hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>

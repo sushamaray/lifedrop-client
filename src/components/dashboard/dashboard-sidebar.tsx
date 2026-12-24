@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -55,6 +54,10 @@ const donorLinks = [
   },
 ];
 
+const managementLinks = [
+  { label: "All Donation Requests", href: "/dashboard/all-donation-requests", icon: ClipboardList },
+];
+
 const adminLinks = [
   {
     label: "All Users",
@@ -79,8 +82,8 @@ export default function DashboardSidebar({
     role === "donor"
       ? [...commonLinks, ...donorLinks]
       : role === "admin"
-        ? [...commonLinks, ...adminLinks]
-        : commonLinks;
+        ? [...commonLinks, ...adminLinks, ...managementLinks]
+        : [...commonLinks, ...managementLinks];
 
   function isActive(href: string) {
     if (href === "/dashboard") {
@@ -88,7 +91,8 @@ export default function DashboardSidebar({
     }
 
     if (
-      href === "/dashboard/my-donation-requests" &&
+      ((role === "donor" && href === "/dashboard/my-donation-requests") ||
+        (role === "admin" && href === "/dashboard/all-donation-requests")) &&
       pathname.startsWith("/dashboard/edit-donation-request/")
     ) {
       return true;
