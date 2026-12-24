@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
+import ChatWidget from "@/components/chat/chat-widget";
 
 interface SiteShellProps {
   children: ReactNode;
@@ -36,6 +37,8 @@ export default function SiteShell({
       </div>
 
       <Footer />
+
+      <ChatWidget />
     </>
   );
 }
