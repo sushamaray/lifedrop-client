@@ -156,7 +156,7 @@ export default function AllDonationRequestsPage() {
         <div className="mb-8 mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex rounded-[5px] border border-[#F1CBC7] bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#B91C1C]">{isAdmin ? "ADMIN WORKSPACE" : "VOLUNTEER WORKSPACE"}</span>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">All Donation <span className="text-[#B91C1C]">Requests.</span></h1>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">All Donation <span className="text-[#B91C1C]">Requests.</span></h1>
             <p className="mt-3 text-sm leading-7 text-[#64748B]">View and manage blood donation requests across LifeDrop.</p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 
 "use client";
 
+import BackToHome from "@/components/shared/back-to-home";
 import { AvatarPicker } from "@/components/shared/avatar-picker";
 import { uploadAvatar } from "@/lib/avatar-upload";
 
@@ -216,13 +217,7 @@ export default function RegisterPage() {
               has been created successfully.
             </p>
 
-            <Link
-              href="/"
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-7 font-sans text-sm font-bold text-white transition-colors hover:bg-[#991B1B]"
-            >
-              Back to Homepage
-              <ArrowRight className="size-4" />
-            </Link>
+            <BackToHome className="mt-8" />
           </div>
         </div>
       </section>

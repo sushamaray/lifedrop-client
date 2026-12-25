@@ -451,7 +451,7 @@ export default function DonationRequestsPage(
             SAVE A LIFE
           </span>
 
-          <h1 className="mt-5 font-sans text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl md:text-5xl">
+          <h1 className="mt-5 font-sans text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
             Blood Donation{" "}
             <span className="text-[#B91C1C]">
               Requests.

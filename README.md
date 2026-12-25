@@ -1,4 +1,4 @@
-﻿# LifeDrop â€” Share Blood, Save Life
+# LifeDrop â€” Share Blood, Save Life
 
 LifeDrop is a blood donation platform that connects blood donors with people who need blood. It provides a simple and secure way to find donors, create blood donation requests, manage donations, and support the community through funding.
 
@@ -203,3 +203,14 @@ The chatbot provides educational information and does not replace professional m
 **LifeDrop â€” Every Drop Gives Hope.**
 
 Share Blood, Save Life.
+
+## Additional UI Enhancements
+
+- Homepage scroll animations using AOS (Animate On Scroll).
+- Reduced-motion accessibility support.
+- Consistent typography across public pages, forms and dashboards.
+- Reusable Back to Home navigation component.
+- Consistent LifeDrop branding and taglines.
+
+Additional package: `aos`
+Development dependency: `@types/aos`

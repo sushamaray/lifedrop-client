@@ -1,5 +1,6 @@
 "use client";
 
+import BackToHome from "@/components/shared/back-to-home";
 import {
   DistrictSelect,
   UpazilaSelect,
@@ -642,27 +643,23 @@ export default function SearchDonorsPage() {
       {/* Page Header */}
       <section className="border-b border-[#EADAD7] bg-white">
         <div className="lifedrop-container py-10 md:py-14">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-[#64748B] transition-colors hover:text-[#B91C1C]"
-          >
-            <ArrowLeft className="size-4" />
-            Back to Home
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <BackToHome className="shrink-0" />
 
-          <div className="mt-7 inline-flex items-center gap-2 rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 font-sans text-xs font-bold tracking-wide text-[#B91C1C]">
-            <Droplets className="size-4" />
-            FIND BLOOD DONORS
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 font-sans text-xs font-bold tracking-wide text-[#B91C1C]">
+              <Droplets className="size-4" />
+              FIND BLOOD DONORS
+            </span>
           </div>
 
-          <h1 className="mt-5 font-sans text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl lg:text-5xl">
+          <h1 className="mt-5 font-sans text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
             Find a Blood Donor
           </h1>
 
           <p className="mt-4 max-w-2xl font-sans text-sm leading-7 text-[#606875] sm:text-base">
             Search for blood donors by blood group,
             district and upazila. Connect with the
-            LifeDrop community when every drop matters.
+            LifeDrop community when someone needs your help.
           </p>
         </div>
       </section>

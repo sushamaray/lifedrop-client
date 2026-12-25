@@ -71,7 +71,7 @@ export default function Footer() {
                   </span>
                 </span>
 
-                <span className="font-heading text-[10px] font-semibold tracking-[1px] text-slate-300">
+                <span className="font-heading text-xs font-semibold tracking-[1px] text-slate-300">
                   EVERY DROP GIVES HOPE
                 </span>
               </span>

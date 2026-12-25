@@ -415,12 +415,12 @@ export default function ChatWidget() {
             <div className="min-w-0 flex-1">
               <h2
                 id={titleId}
-                className="text-sm font-extrabold sm:text-base"
+                className="text-base font-bold"
               >
                 LifeDrop Assistant
               </h2>
 
-              <p className="mt-1 text-[10px] text-red-100 sm:text-xs">
+              <p className="mt-1 text-xs text-red-100 sm:text-xs">
                 Blood donation information
               </p>
             </div>
@@ -463,7 +463,7 @@ export default function ChatWidget() {
                 <Bot className="size-4" />
               </div>
 
-              <div className="max-w-[86%] rounded-[9px] rounded-tl-none border border-[#EADAD7] bg-white px-3 py-3 text-xs leading-6 text-[#374151] sm:text-sm">
+              <div className="max-w-[86%] rounded-[9px] rounded-tl-none border border-[#EADAD7] bg-white px-3 py-3 text-sm leading-6 text-[#374151]">
                 {WELCOME_MESSAGE}
               </div>
             </div>
@@ -473,7 +473,7 @@ export default function ChatWidget() {
             {messages.length === 0 &&
               !isLoading && (
                 <div className="space-y-2 pl-10">
-                  <p className="text-[11px] font-semibold text-[#64748B]">
+                  <p className="text-xs font-semibold text-[#64748B]">
                     Suggested questions
                   </p>
 
@@ -524,7 +524,7 @@ export default function ChatWidget() {
                   </div>
 
                   <div
-                    className={`min-w-0 max-w-[86%] rounded-[9px] px-3 py-3 text-xs leading-6 sm:text-sm ${
+                    className={`min-w-0 max-w-[86%] rounded-[9px] px-3 py-3 text-sm leading-6 ${
                       isUser
                         ? "rounded-tr-none bg-[#B91C1C] text-white"
                         : "rounded-tl-none border border-[#EADAD7] bg-white text-[#374151]"
@@ -609,7 +609,7 @@ export default function ChatWidget() {
                     void sendMessage(input);
                   }
                 }}
-                className="min-h-12 min-w-0 flex-1 resize-none rounded-[6px] border border-[#EADAD7] bg-white px-3 py-2.5 text-xs leading-5 text-[#1F2937] outline-none placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/10 disabled:bg-[#F8FAFC] sm:text-sm"
+                className="min-h-12 min-w-0 flex-1 resize-none rounded-[6px] border border-[#EADAD7] bg-white px-3 py-2.5 text-sm leading-5 text-[#1F2937] outline-none placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/10 disabled:bg-[#F8FAFC] sm:text-sm"
               />
 
               <button
@@ -629,16 +629,16 @@ export default function ChatWidget() {
             </form>
 
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-[#64748B]">
+              <span className="text-xs text-[#64748B]">
                 {input.length}/{MAX_MESSAGE_LENGTH}
               </span>
 
-              <span className="text-[10px] text-[#64748B]">
+              <span className="text-xs text-[#64748B]">
                 Powered by Gemini
               </span>
             </div>
 
-            <p className="mt-2 text-center text-[10px] leading-4 text-[#64748B]">
+            <p className="mt-2 text-center text-xs leading-4 text-[#64748B]">
               General information, not personal
               medical advice. Avoid sharing sensitive
               personal information.

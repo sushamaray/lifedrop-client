@@ -1,5 +1,6 @@
 "use client";
 
+import BackToHome from "@/components/shared/back-to-home";
 import {
   useCallback,
   useEffect,
@@ -271,12 +272,7 @@ export default function FundingPage() {
             to access funding.
           </p>
 
-          <Link
-            href="/"
-            className={`${primaryButton} mt-6`}
-          >
-            Back to Home
-          </Link>
+          <BackToHome className="mt-6" />
         </div>
       </main>
     );
@@ -289,22 +285,18 @@ export default function FundingPage() {
 
       <section className="border-b border-[#EADAD7] bg-white">
         <div className="lifedrop-container py-10 md:py-14">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#64748B] hover:text-[#B91C1C]"
-          >
-            <ArrowLeft className="size-4" />
-            Back to Home
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <BackToHome className="shrink-0" />
 
-          <div className="mt-7 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 font-sans text-xs font-bold tracking-wide text-[#B91C1C]">
+              <HeartHandshake className="size-4" />
+              SUPPORT LIFEDROP
+            </span>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 text-xs font-bold tracking-wide text-[#B91C1C]">
-                <HeartHandshake className="size-4" />
-                SUPPORT LIFEDROP
-              </span>
-
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl lg:text-5xl">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
                 Funding & Contributions
               </h1>
 

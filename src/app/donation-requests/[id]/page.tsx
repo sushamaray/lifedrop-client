@@ -866,7 +866,7 @@ function DonationRequestDetails({
             <div>
               <label
                 htmlFor="donor-name"
-                className="mb-2 block text-xs font-bold text-[#1F2937]"
+                className="mb-2 block text-sm font-semibold text-[#1F2937]"
               >
                 Donor Name
               </label>
@@ -883,7 +883,7 @@ function DonationRequestDetails({
             <div>
               <label
                 htmlFor="donor-email"
-                className="mb-2 block text-xs font-bold text-[#1F2937]"
+                className="mb-2 block text-sm font-semibold text-[#1F2937]"
               >
                 Donor Email
               </label>

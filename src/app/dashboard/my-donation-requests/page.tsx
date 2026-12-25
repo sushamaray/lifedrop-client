@@ -155,7 +155,7 @@ export default function MyDonationRequestsPage() {
         <div className="mb-8 mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex rounded-[5px] border border-[#F1CBC7] bg-white px-4 py-2 text-xs font-bold tracking-wider text-[#B91C1C]">DONOR WORKSPACE</span>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">My Donation <span className="text-[#B91C1C]">Requests.</span></h1>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">My Donation <span className="text-[#B91C1C]">Requests.</span></h1>
             <p className="mt-3 text-sm leading-7 text-[#64748B]">View, filter and manage the blood donation requests you have created.</p>
           </div>
           <Link href="/dashboard/create-donation-request" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-6 text-sm font-bold text-white hover:bg-[#991B1B]"><Plus className="size-4" />Create New Request</Link>

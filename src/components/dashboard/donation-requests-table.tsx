@@ -401,7 +401,7 @@ export default function DonationRequestsTable({
         </table>
       </div>
 
-      <div className="border-t border-[#EADAD7] bg-[#FFFBFA] px-4 py-3 text-center text-[11px] text-[#64748B] xl:hidden">
+      <div className="border-t border-[#EADAD7] bg-[#FFFBFA] px-4 py-3 text-center text-xs text-[#64748B] xl:hidden">
         Scroll horizontally to view all request details
         and actions.
       </div>

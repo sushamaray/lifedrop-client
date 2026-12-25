@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import HomeAnimation from "@/components/home/home-animation";
 import HowItWorks from "@/components/home/how-it-works";
 import ContactUs from "@/components/home/contact-us";
 import DonationRequestsPreview from "@/components/home/donation-requests-preview";
@@ -65,7 +66,8 @@ function DonationRequestsLoading() {
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="lifedrop-home flex flex-1 flex-col">
+      <HomeAnimation />
       {/* Hero Section */}
       <section className="relative isolate overflow-hidden bg-[#FFF7F5]">
         <div
@@ -81,10 +83,15 @@ export default function Home() {
         <div className="lifedrop-container relative z-10">
           <div className="grid min-h-[650px] items-center gap-14 py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
             {/* Left Content */}
-            <div className="max-w-2xl">
+            <div
+              className="max-w-2xl"
+              data-aos="fade-up"
+              data-aos-duration="700"
+              data-aos-offset="0"
+            >
               <div className="mb-7 inline-flex items-center gap-2 rounded-[5px] border border-[#F1CBC7] bg-white/90 px-4 py-2.5 font-sans text-xs font-bold tracking-wide text-[#B91C1C] sm:text-sm">
                 <Droplets className="size-4" />
-                EVERY DROP MATTERS
+                EVERY DROP GIVES HOPE
               </div>
 
               <h1 className="font-sans text-[clamp(2.7rem,5vw,4.7rem)] font-extrabold leading-[1.13] tracking-[-0.045em] text-[#1F2937]">
@@ -154,7 +161,13 @@ export default function Home() {
             </div>
 
             {/* Right Visual */}
-            <div className="relative mx-auto w-full max-w-[520px] lg:ml-auto">
+            <div
+              className="relative mx-auto w-full max-w-[520px] lg:ml-auto"
+              data-aos="fade"
+              data-aos-duration="900"
+              data-aos-delay="150"
+              data-aos-offset="0"
+            >
               <div className="relative flex aspect-square items-center justify-center">
                 {/* Background Circles */}
                 <div
@@ -208,7 +221,7 @@ export default function Home() {
                       A Caring Community
                     </span>
 
-                    <span className="font-sans text-[10px] text-[#64748B]">
+                    <span className="font-sans text-xs text-[#64748B]">
                       Here for each other
                     </span>
                   </span>
@@ -225,7 +238,7 @@ export default function Home() {
                       Every Blood Type
                     </span>
 
-                    <span className="font-sans text-[10px] text-[#64748B]">
+                    <span className="font-sans text-xs text-[#64748B]">
                       Every donor matters
                     </span>
                   </span>
@@ -242,7 +255,7 @@ export default function Home() {
                       Share Hope
                     </span>
 
-                    <span className="font-sans text-[10px] text-[#64748B]">
+                    <span className="font-sans text-xs text-[#64748B]">
                       One act at a time
                     </span>
                   </span>
@@ -256,7 +269,7 @@ export default function Home() {
       {/* Introductory Strip */}
       <section className="border-y border-[#EADAD7] bg-white">
         <div className="lifedrop-container grid gap-6 py-9 md:grid-cols-3 md:gap-8">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3" data-aos="fade-up" data-aos-duration="600" data-aos-delay="0">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
               <HeartHandshake className="size-5 text-[#B91C1C]" />
             </span>
@@ -272,7 +285,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
               <Sparkles className="size-5 text-[#B91C1C]" />
             </span>
@@ -288,7 +301,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3" data-aos="fade-up" data-aos-duration="600" data-aos-delay="200">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF0EE]">
               <Heart className="size-5 text-[#B91C1C]" />
             </span>
@@ -299,7 +312,7 @@ export default function Home() {
               </h2>
 
               <p className="mt-1 font-sans text-xs leading-6 text-[#64748B]">
-                Every drop gives a new reason to hope.
+                Together, we can give someone another chance at life.
               </p>
             </div>
           </div>
@@ -307,15 +320,21 @@ export default function Home() {
       </section>
 
       {/* How LifeDrop Works */}
-      <HowItWorks />
+      <div data-aos="fade-up">
+        <HowItWorks />
+      </div>
 
       {/* Latest Pending Donation Requests */}
-      <Suspense fallback={<DonationRequestsLoading />}>
-        <DonationRequestsPreview />
-      </Suspense>
+      <div data-aos="fade-up">
+        <Suspense fallback={<DonationRequestsLoading />}>
+          <DonationRequestsPreview />
+        </Suspense>
+      </div>
 
       {/* Contact Us */}
-      <ContactUs />
+      <div data-aos="fade-up">
+        <ContactUs />
+      </div>
     </div>
   );
 }

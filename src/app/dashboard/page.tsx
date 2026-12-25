@@ -498,7 +498,7 @@ export default function DashboardPage() {
             MY WORKSPACE
           </span>
 
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1F2937] sm:text-4xl">
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
             {getDashboardTitle(role)}
           </h1>
 

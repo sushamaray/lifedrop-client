@@ -21,7 +21,7 @@ const parkinsans = Parkinsans({
 
 export const metadata: Metadata = {
   title: {
-    default: "LifeDrop | Every Drop Gives Hope",
+    default: "LifeDrop | Share Blood, Save Life",
     template: "%s | LifeDrop",
   },
   description:

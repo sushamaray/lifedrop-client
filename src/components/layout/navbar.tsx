@@ -27,13 +27,13 @@ const navigation = [
 ];
 
 const navLinkStyles =
-  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[5px] border border-[#EADAD7] bg-white px-4 font-sans text-[13px] font-medium text-[#1F2937] transition-colors hover:border-[#D8A5A0] hover:bg-[#FFF7F5] hover:text-[#B91C1C]";
+  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[5px] border border-[#EADAD7] bg-white px-4 font-sans text-sm font-medium text-[#1F2937] transition-colors hover:border-[#D8A5A0] hover:bg-[#FFF7F5] hover:text-[#B91C1C]";
 
 const outlineButtonStyles =
-  "inline-flex h-10 items-center justify-center rounded-[5px] border border-[#EADAD7] bg-white px-5 font-sans text-[13px] font-semibold text-[#1F2937] transition-colors hover:border-[#D8A5A0] hover:bg-[#FFF7F5]";
+  "inline-flex h-10 items-center justify-center rounded-[5px] border border-[#EADAD7] bg-white px-5 font-sans text-sm font-semibold text-[#1F2937] transition-colors hover:border-[#D8A5A0] hover:bg-[#FFF7F5]";
 
 const primaryButtonStyles =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-5 font-sans text-[13px] font-bold text-white transition-colors hover:bg-[#991B1B]";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-5 font-sans text-sm font-bold text-white transition-colors hover:bg-[#991B1B]";
 
 const mobileLinkStyles =
   "flex min-h-11 items-center gap-3 rounded-[6px] px-4 font-sans text-sm font-medium text-[#1F2937] transition-colors hover:bg-[#FFF7F5] hover:text-[#B91C1C]";

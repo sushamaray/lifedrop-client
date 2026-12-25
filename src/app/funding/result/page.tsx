@@ -1,5 +1,6 @@
 "use client";
 
+import BackToHome from "@/components/shared/back-to-home";
 import {
   Suspense,
   useCallback,
@@ -341,12 +342,7 @@ function FundingResultContent() {
                 Check Status
               </button>
             ) : (
-              <Link
-                href="/"
-                className={secondaryButton}
-              >
-                Back to Home
-              </Link>
+              <BackToHome />
             )}
           </div>
         </div>
