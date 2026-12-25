@@ -1,13 +1,16 @@
 
 "use client";
 
+import { AvatarPicker } from "@/components/shared/avatar-picker";
+import { uploadAvatar } from "@/lib/avatar-upload";
+
 import {
   DistrictSelect,
   UpazilaSelect,
 } from "@/components/shared/location-select";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import {
   ArrowRight,
@@ -69,6 +72,14 @@ export default function RegisterPage() {
     initialForm
   );
 
+  const [avatarFile, setAvatarFile] =
+    useState<File | null>(null);
+
+  const [isUploadingAvatar, setIsUploadingAvatar] =
+    useState(false);
+
+  const submitLock = useRef(false);
+
   const [showPassword, setShowPassword] =
     useState(false);
 
@@ -103,7 +114,7 @@ export default function RegisterPage() {
   ) {
     event.preventDefault();
 
-    if (isSubmitting) {
+    if (isSubmitting || submitLock.current) {
       return;
     }
 
@@ -139,9 +150,21 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!avatarFile) {
+      setError("Please select a profile photo.");
+      return;
+    }
+
+    submitLock.current = true;
     setIsSubmitting(true);
 
     try {
+      setIsUploadingAvatar(true);
+
+      const image = await uploadAvatar(avatarFile);
+
+      setIsUploadingAvatar(false);
+
       const authUrl = (
         process.env.NEXT_PUBLIC_AUTH_URL ||
         "http://localhost:5000"
@@ -161,6 +184,7 @@ export default function RegisterPage() {
             name,
             email,
             password: form.password,
+            image,
             bloodGroup: form.bloodGroup,
             district,
             upazila,
@@ -180,6 +204,7 @@ export default function RegisterPage() {
 
       setSuccess(true);
       setForm(initialForm);
+      setAvatarFile(null);
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -187,6 +212,8 @@ export default function RegisterPage() {
           : "Something went wrong. Please try again."
       );
     } finally {
+      submitLock.current = false;
+      setIsUploadingAvatar(false);
       setIsSubmitting(false);
     }
   }
@@ -292,6 +319,17 @@ export default function RegisterPage() {
               onSubmit={handleSubmit}
               className="space-y-5"
             >
+              <AvatarPicker
+                name={form.name}
+                file={avatarFile}
+                onChange={(file) => {
+                  setAvatarFile(file);
+                  setError("");
+                }}
+                disabled={isSubmitting}
+                required
+              />
+
               {/* Full Name */}
               <div>
                 <label
@@ -561,9 +599,11 @@ export default function RegisterPage() {
                 disabled={isSubmitting}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[5px] bg-[#B91C1C] px-6 font-sans text-sm font-bold text-white transition-colors hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting
-                  ? "Creating Account..."
-                  : "Create Account"}
+                {isUploadingAvatar
+                  ? "Uploading Photo..."
+                  : isSubmitting
+                    ? "Creating Account..."
+                    : "Create Account"}
 
                 {!isSubmitting && (
                   <ArrowRight className="size-4" />

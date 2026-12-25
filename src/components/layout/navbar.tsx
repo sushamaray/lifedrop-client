@@ -1,5 +1,7 @@
 "use client";
 
+import { UserAvatar } from "@/components/shared/user-avatar";
+
 import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
@@ -14,7 +16,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  UserRound,
   X,
 } from "lucide-react";
 
@@ -36,20 +37,6 @@ const primaryButtonStyles =
 
 const mobileLinkStyles =
   "flex min-h-11 items-center gap-3 rounded-[6px] px-4 font-sans text-sm font-medium text-[#1F2937] transition-colors hover:bg-[#FFF7F5] hover:text-[#B91C1C]";
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-
-  if (parts.length === 0) {
-    return "U";
-  }
-
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 export default function Navbar() {
   const router = useRouter();
@@ -80,7 +67,7 @@ export default function Navbar() {
 
   const displayName = user?.name || "My Account";
 
-  const initials = getInitials(displayName);
+
 
   useEffect(() => {
     if (!isProfileOpen) {
@@ -205,9 +192,11 @@ export default function Navbar() {
                 onClick={() => setIsProfileOpen((previous) => !previous)}
                 className="flex h-12 max-w-55 items-center gap-2.5 rounded-full border border-[#EADAD7] bg-white py-1.5 pl-1.5 pr-3 transition-all hover:border-[#E6B4AE] hover:bg-[#FFFBFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FBE8E5] text-xs font-extrabold text-[#B91C1C]">
-                  {initials}
-                </span>
+                <UserAvatar
+                  name={displayName}
+                  image={user?.image}
+                  className="size-9 text-xs font-extrabold"
+                />
 
                 <span className="min-w-0 max-w-40 text-left">
                   <span className="block truncate text-xs font-bold text-[#1F2937]">
@@ -328,9 +317,11 @@ export default function Navbar() {
                 <div className="space-y-2">
                   {/* Mobile Account Card */}
                   <div className="mb-4 flex items-center gap-3 rounded-[8px] border border-[#EADAD7] bg-[#FFFBFA] p-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FBE8E5] text-sm font-extrabold text-[#B91C1C]">
-                      {initials}
-                    </span>
+                    <UserAvatar
+                      name={displayName}
+                      image={user?.image}
+                      className="size-11 text-sm font-extrabold"
+                    />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-[#1F2937]">

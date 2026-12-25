@@ -1,12 +1,16 @@
 
 "use client";
 
+import { AvatarPicker } from "@/components/shared/avatar-picker";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { uploadAvatar } from "@/lib/avatar-upload";
+
 import {
   DistrictSelect,
   UpazilaSelect,
 } from "@/components/shared/location-select";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -114,6 +118,14 @@ export default function ProfilePage() {
       upazila: "",
     });
 
+  const [avatarFile, setAvatarFile] =
+    useState<File | null>(null);
+
+  const [isUploadingAvatar, setIsUploadingAvatar] =
+    useState(false);
+
+  const saveLock = useRef(false);
+
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -214,6 +226,7 @@ export default function ProfilePage() {
       upazila: profile.upazila || "",
     });
 
+    setAvatarFile(null);
     setError("");
     setIsEditing(false);
   }
@@ -223,7 +236,7 @@ export default function ProfilePage() {
   ) {
     event.preventDefault();
 
-    if (!profile || !isEditing || isSaving) {
+    if (!profile || !isEditing || isSaving || saveLock.current) {
       return;
     }
 
@@ -252,12 +265,22 @@ export default function ProfilePage() {
       return;
     }
 
+    saveLock.current = true;
     setIsSaving(true);
     setError("");
     setSuccessMessage("");
 
     try {
+      let image: string | undefined;
+
+      if (avatarFile) {
+        setIsUploadingAvatar(true);
+        image = await uploadAvatar(avatarFile);
+        setIsUploadingAvatar(false);
+      }
+
       const result = await authClient.updateUser({
+        ...(image ? { image } : {}),
         name,
         bloodGroup: form.bloodGroup,
         district,
@@ -273,6 +296,7 @@ export default function ProfilePage() {
 
       // Refresh the Better Auth session so the Navbar
       // and Dashboard can display the updated name.
+      setAvatarFile(null);
       await refetch();
 
       setIsEditing(false);
@@ -290,6 +314,8 @@ export default function ProfilePage() {
           : "Unable to update your profile."
       );
     } finally {
+      saveLock.current = false;
+      setIsUploadingAvatar(false);
       setIsSaving(false);
     }
   }
@@ -393,9 +419,11 @@ export default function ProfilePage() {
             <div className="overflow-hidden rounded-[10px] border border-[#EADAD7] bg-white shadow-[0_12px_40px_rgba(31,41,55,0.04)]">
               <div className="flex flex-col gap-4 border-b border-[#F0E5E2] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                 <div className="flex items-center gap-4">
-                  <div className="flex size-14 shrink-0 items-center justify-center rounded-[9px] bg-[#FFF0EE]">
-                    <UserRound className="size-7 text-[#B91C1C]" />
-                  </div>
+                  <UserAvatar
+                    name={profile.name}
+                    image={profile.image}
+                    className="size-16 border-2 border-[#F1CBC7] text-xl"
+                  />
 
                   <div className="min-w-0">
                     <h2 className="break-words text-xl font-bold text-[#1F2937]">
@@ -417,6 +445,19 @@ export default function ProfilePage() {
                   onSubmit={handleSave}
                   className="space-y-6 p-6 sm:p-8"
                 >
+                  <div className="rounded-[8px] border border-[#EADAD7] bg-[#FFFDFC] p-4 sm:p-5">
+                    <AvatarPicker
+                      name={form.name}
+                      currentImage={profile.image}
+                      file={avatarFile}
+                      onChange={(file) => {
+                        setAvatarFile(file);
+                        setError("");
+                      }}
+                      disabled={isSaving}
+                    />
+                  </div>
+
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div>
                       <label
@@ -541,9 +582,11 @@ export default function ProfilePage() {
                       ) : (
                         <Save className="size-4" />
                       )}
-                      {isSaving
-                        ? "Saving..."
-                        : "Save Changes"}
+                      {isUploadingAvatar
+                        ? "Uploading Photo..."
+                        : isSaving
+                          ? "Saving..."
+                          : "Save Changes"}
                     </button>
                   </div>
                 </form>
