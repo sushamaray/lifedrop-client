@@ -25,6 +25,7 @@ import {
   UserRound,
   Users,
   AlertCircle,
+  Download,
 } from "lucide-react";
 
 const API_URL = (
@@ -166,6 +167,9 @@ export default function SearchDonorsPage() {
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  const downloadLock = useRef(false);
 
   const controllerRef = useRef<AbortController | null>(
     null
@@ -202,6 +206,7 @@ export default function SearchDonorsPage() {
 
     setIsLoading(true);
     setError("");
+    setDownloadError("");
     setHasSearched(true);
     setSubmittedFilters(searchFilters);
     setDonors([]);
@@ -325,6 +330,297 @@ export default function SearchDonorsPage() {
     setHasSearched(false);
     setIsLoading(false);
     setError("");
+    setDownloadError("");
+  }
+
+  async function handleDownloadPDF() {
+    if (
+      downloadLock.current ||
+      isLoading ||
+      !submittedFilters ||
+      donors.length === 0
+    ) {
+      return;
+    }
+
+    downloadLock.current = true;
+    setIsDownloading(true);
+    setDownloadError("");
+
+    try {
+      const [{ jsPDF }, { default: autoTable }] =
+        await Promise.all([
+          import("jspdf"),
+          import("jspdf-autotable"),
+        ]);
+
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+
+      // LifeDrop branded header
+      doc.setProperties({
+        title: "LifeDrop - Blood Donor Search Results",
+        subject: "Blood Donor Directory",
+        author: "LifeDrop",
+        creator: "LifeDrop",
+      });
+
+      doc.setFillColor(185, 28, 28);
+      doc.rect(0, 0, pageWidth, 3, "F");
+
+      const logo = new Image();
+      logo.src = "/lifedrop-logo.png";
+
+      await logo.decode();
+
+      const logoSize = 20;
+      const logoScale =
+        logoSize / Math.max(logo.naturalWidth, logo.naturalHeight);
+
+      doc.addImage(
+        logo,
+        "PNG",
+        14,
+        12,
+        logo.naturalWidth * logoScale,
+        logo.naturalHeight * logoScale
+      );
+
+      doc.setTextColor(185, 28, 28);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(25);
+      doc.text("LifeDrop", 39, 21);
+
+      doc.setTextColor(96, 104, 117);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Share Blood, Save Life", 39, 28);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.text("DONOR DIRECTORY", pageWidth - 14, 19, {
+        align: "right",
+      });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text("SEARCH REPORT", pageWidth - 14, 25, {
+        align: "right",
+      });
+
+      doc.setDrawColor(234, 218, 215);
+      doc.setLineWidth(0.4);
+      doc.line(14, 38, pageWidth - 14, 38);
+
+      // Report heading
+      doc.setTextColor(31, 41, 55);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("Blood Donor Search Results", 14, 49);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(96, 104, 117);
+
+      const generatedAt = new Intl.DateTimeFormat(
+        "en-GB",
+        {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Asia/Dhaka",
+        }
+      ).format(new Date());
+
+      doc.text(`Generated: ${generatedAt} (BD Time)`, 14, 56);
+
+      // Compact search summary
+      autoTable(doc, {
+        startY: 62,
+        margin: { left: 14, right: 14 },
+        head: [
+          ["BLOOD GROUP", "DISTRICT", "UPAZILA"],
+        ],
+        body: [
+          [
+            submittedFilters.bloodGroup,
+            submittedFilters.district,
+            submittedFilters.upazila,
+          ],
+        ],
+        theme: "plain",
+        styles: {
+          cellPadding: 4,
+          overflow: "linebreak",
+          fillColor: [255, 247, 245],
+          lineColor: [234, 218, 215],
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fontSize: 8,
+          fontStyle: "bold",
+          textColor: [100, 116, 139],
+        },
+        bodyStyles: {
+          fontSize: 12,
+          fontStyle: "bold",
+          textColor: [185, 28, 28],
+        },
+        columnStyles: {
+          0: { cellWidth: 60 },
+          1: { cellWidth: 61 },
+          2: { cellWidth: 61 },
+        },
+      });
+
+      autoTable(doc, {
+        margin: { left: 14, right: 14 },
+        theme: "plain",
+        body: [
+          [
+            `Total matching: ${pagination.total}`,
+            `Exported: ${donors.length}`,
+            `Results page: ${pagination.page} of ${pagination.totalPages}`,
+          ],
+        ],
+        styles: {
+          fontSize: 9,
+          cellPadding: 3,
+          textColor: [100, 116, 139],
+        },
+      });
+
+      // Donor results
+      autoTable(doc, {
+        margin: {
+          top: 14,
+          left: 14,
+          right: 14,
+          bottom: 28,
+        },
+        head: [
+          ["No.", "Donor Name", "Blood Group", "District", "Upazila"],
+        ],
+        body: donors.map((donor, index) => [
+          String(
+            (pagination.page - 1) * pagination.limit +
+              index +
+              1
+          ),
+          donor.name,
+          donor.bloodGroup,
+          donor.district,
+          donor.upazila,
+        ]),
+        theme: "grid",
+        styles: {
+          fontSize: 9,
+          cellPadding: 3,
+          overflow: "linebreak",
+          valign: "middle",
+          textColor: [31, 41, 55],
+          lineColor: [234, 218, 215],
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fillColor: [185, 28, 28],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+        },
+        alternateRowStyles: {
+          fillColor: [255, 247, 245],
+        },
+        columnStyles: {
+          0: { cellWidth: 12, halign: "center" },
+          1: { cellWidth: 60 },
+          2: { cellWidth: 30, halign: "center" },
+          3: { cellWidth: 40 },
+          4: { cellWidth: 40 },
+        },
+      });
+
+      // Branded footer on every page
+      const totalPages = doc.getNumberOfPages();
+
+      for (let page = 1; page <= totalPages; page++) {
+        doc.setPage(page);
+
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        doc.setDrawColor(234, 218, 215);
+        doc.setLineWidth(0.3);
+        doc.line(
+          14,
+          pageHeight - 25,
+          pageWidth - 14,
+          pageHeight - 25
+        );
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(185, 28, 28);
+
+        doc.text(
+          "LifeDrop - Every Drop Gives Hope.",
+          14,
+          pageHeight - 19
+        );
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+
+        doc.text(
+          "lifedrop-shareblood-savelife.vercel.app",
+          14,
+          pageHeight - 14
+        );
+
+        doc.text(
+          "Donor availability and eligibility must be confirmed.",
+          14,
+          pageHeight - 9
+        );
+
+        doc.text(
+          `Page ${page} of ${totalPages}`,
+          pageWidth - 14,
+          pageHeight - 19,
+          { align: "right" }
+        );
+
+        doc.setFillColor(185, 28, 28);
+        doc.rect(
+          0,
+          pageHeight - 3,
+          pageWidth,
+          3,
+          "F"
+        );
+      }
+
+      const safeGroup = submittedFilters.bloodGroup
+        .replace(/\+$/, "-positive")
+        .replace(/-$/, "-negative");
+
+      const safeLocation = submittedFilters.upazila
+        .replace(/[^a-zA-Z0-9-]/g, "-");
+
+      doc.save(
+        `LifeDrop-Donors-${safeGroup}-${safeLocation}-Page-${pagination.page}.pdf`
+      );
+    } catch {
+      setDownloadError(
+        "Unable to download the PDF. Please try again."
+      );
+    } finally {
+      downloadLock.current = false;
+      setIsDownloading(false);
+    }
   }
 
   function changePage(page: number) {
@@ -597,31 +893,61 @@ export default function SearchDonorsPage() {
             !error &&
             donors.length > 0 && (
               <>
-                <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <h2 className="font-sans text-2xl font-bold text-[#1F2937]">
-                      Search Results
-                    </h2>
+                <div className="mb-6 flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h2 className="font-sans text-2xl font-bold text-[#1F2937]">
+                        Search Results
+                      </h2>
 
-                    <p className="mt-2 font-sans text-sm text-[#64748B]">
-                      {pagination.total} matching{" "}
-                      {pagination.total === 1
-                        ? "donor"
-                        : "donors"}{" "}
-                      found.
-                    </p>
+                      <p className="mt-2 font-sans text-sm text-[#64748B]">
+                        {pagination.total} matching{" "}
+                        {pagination.total === 1
+                          ? "donor"
+                          : "donors"}{" "}
+                        found.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleDownloadPDF}
+                      disabled={isDownloading}
+                      className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[#B91C1C] px-5 font-sans text-sm font-bold text-white transition-colors hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isDownloading ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : (
+                        <Download className="size-4" />
+                      )}
+
+                      {isDownloading
+                        ? "Generating PDF..."
+                        : "Download PDF"}
+                    </button>
                   </div>
 
                   {submittedFilters && (
-                    <span className="rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 font-sans text-xs font-semibold text-[#B91C1C]">
-                      {submittedFilters.bloodGroup}
-                      {" | "}
-                      {submittedFilters.upazila}
-                      {", "}
-                      {submittedFilters.district}
-                    </span>
+                    <div>
+                      <span className="inline-flex rounded-[5px] border border-[#F1CBC7] bg-[#FFF0EE] px-3 py-2 font-sans text-xs font-semibold text-[#B91C1C]">
+                        {submittedFilters.bloodGroup}
+                        {" | "}
+                        {submittedFilters.upazila}
+                        {", "}
+                        {submittedFilters.district}
+                      </span>
+                    </div>
                   )}
                 </div>
+
+                {downloadError && (
+                  <p
+                    role="alert"
+                    className="mb-4 font-sans text-sm text-[#B91C1C]"
+                  >
+                    {downloadError}
+                  </p>
+                )}
 
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {donors.map((donor) => (

@@ -1,4 +1,4 @@
-# LifeDrop — Share Blood, Save Life
+﻿# LifeDrop â€” Share Blood, Save Life
 
 LifeDrop is a blood donation platform that connects blood donors with people who need blood. It provides a simple and secure way to find donors, create blood donation requests, manage donations, and support the community through funding.
 
@@ -14,6 +14,7 @@ LifeDrop is a blood donation platform that connects blood donors with people who
 - JWT-based authentication for protected API requests.
 - Role-based dashboards for donors, volunteers, and administrators.
 - Blood donor search by blood group, district, and upazila.
+- Download branded donor search results as a PDF.
 - Create, view, edit, and delete blood donation requests.
 - Accept donation requests and manage donation status.
 - Public listing of pending blood donation requests.
@@ -28,6 +29,22 @@ LifeDrop is a blood donation platform that connects blood donors with people who
 - Responsive design for desktop, tablet, and mobile devices.
 - Persistent authentication across page reloads.
 - Confirmation dialogs, loading states, and error handling.
+
+### PDF Export
+
+Users can download the currently displayed donor search results as a branded PDF report.
+
+The report includes:
+
+- LifeDrop logo and branding.
+- Selected blood group, district, and upazila.
+- Total matching donors and exported donor count.
+- Donor information in tabular format.
+- Generation date, page numbers, and website URL.
+
+PDF generation is performed directly in the browser using jsPDF and jsPDF-AutoTable.
+
+Only publicly available donor information is included. The export covers the current results page. Bengali text rendering is not currently supported by the PDF font.
 
 ## User Roles
 
@@ -91,6 +108,8 @@ LifeDrop is a blood donation platform that connects blood donors with people who
 | class-variance-authority | ^0.7.1 |
 | cn | ^0.5.2 |
 | tw-animate-css | ^1.5.0 |
+| jspdf | ^4.2.1 |
+| jspdf-autotable | ^5.0.9 |
 
 ### Development Dependencies
 
@@ -181,6 +200,6 @@ The chatbot provides educational information and does not replace professional m
 
 ---
 
-**LifeDrop — Every Drop Gives Hope.**
+**LifeDrop â€” Every Drop Gives Hope.**
 
 Share Blood, Save Life.
