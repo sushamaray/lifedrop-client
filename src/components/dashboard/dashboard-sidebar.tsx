@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { signOut } from "@/lib/auth-client";
+import { signOut, useSession } from "@/lib/auth-client";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 import {
   LayoutDashboard,
@@ -55,7 +56,11 @@ const donorLinks = [
 ];
 
 const managementLinks = [
-  { label: "All Donation Requests", href: "/dashboard/all-blood-donation-request", icon: ClipboardList },
+  {
+    label: "All Donation Requests",
+    href: "/dashboard/all-blood-donation-request",
+    icon: ClipboardList,
+  },
 ];
 
 const adminLinks = [
@@ -74,6 +79,8 @@ export default function DashboardSidebar({
   const pathname = usePathname();
   const router = useRouter();
 
+  const { data: session } = useSession();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -91,8 +98,10 @@ export default function DashboardSidebar({
     }
 
     if (
-      ((role === "donor" && href === "/dashboard/my-donation-requests") ||
-        (role === "admin" && href === "/dashboard/all-blood-donation-request")) &&
+      ((role === "donor" &&
+        href === "/dashboard/my-donation-requests") ||
+        (role === "admin" &&
+          href === "/dashboard/all-blood-donation-request")) &&
       pathname.startsWith("/dashboard/edit-donation-request/")
     ) {
       return true;
@@ -202,9 +211,11 @@ export default function DashboardSidebar({
         {/* User Information */}
         <div className="border-b border-[#EADAD7] px-5 py-6">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FFF0EE]">
-              <UserRound className="size-5 text-[#B91C1C]" />
-            </div>
+            <UserAvatar
+              name={name}
+              image={session?.user?.image}
+              className="size-11 border border-[#F1CBC7] text-sm font-extrabold"
+            />
 
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-[#1F2937]">
