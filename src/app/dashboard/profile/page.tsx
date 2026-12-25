@@ -30,10 +30,6 @@ import {
   X,
 } from "lucide-react";
 
-const API_URL = (
-  process.env.NEXT_PUBLIC_AUTH_URL ||
-  "http://localhost:5000"
-).replace(/\/$/, "");
 
 const BLOOD_GROUPS = [
   "A+", "A-", "B+", "B-",
@@ -158,7 +154,7 @@ export default function ProfilePage() {
 
       try {
         const response = await fetch(
-          `${API_URL}/api/users/me`,
+          `/api/users/me`,
           {
             credentials: "include",
             cache: "no-store",

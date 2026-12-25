@@ -10,6 +10,7 @@ import {
 } from "@/components/shared/location-select";
 
 import Link from "next/link";
+import { signUp } from "@/lib/auth-client";
 import { useRef, useState, type FormEvent } from "react";
 
 import {
@@ -46,10 +47,6 @@ interface RegistrationForm {
   upazila: string;
 }
 
-interface AuthErrorResponse {
-  message?: string;
-  code?: string;
-}
 
 const initialForm: RegistrationForm = {
   name: "",
@@ -166,34 +163,21 @@ export default function RegisterPage() {
       setIsUploadingAvatar(false);
 
 
-      // Better Auth sign-up endpoint.
-      // Role and status are controlled by the backend.
-      const response = await fetch(
-        `/api/auth/sign-up/email`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            name,
-            email,
-            password: form.password,
-            image,
-            bloodGroup: form.bloodGroup,
-            district,
-            upazila,
-          }),
-        }
-      );
+      // Register through Better Auth and synchronize
+      // the shared authentication session.
+      const result = await signUp.email({
+        name,
+        email,
+        password: form.password,
+        image,
+        bloodGroup: form.bloodGroup,
+        district,
+        upazila,
+      });
 
-      if (!response.ok) {
-        const result: AuthErrorResponse =
-          await response.json().catch(() => ({}));
-
+      if (result.error) {
         throw new Error(
-          result.message ||
+          result.error.message ||
             "Registration failed. Please try again."
         );
       }
