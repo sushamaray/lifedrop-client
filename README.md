@@ -1,36 +1,186 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LifeDrop — Share Blood, Save Life
 
-## Getting Started
+LifeDrop is a blood donation platform that connects blood donors with people who need blood. It provides a simple and secure way to find donors, create blood donation requests, manage donations, and support the community through funding.
 
-First, run the development server:
+## Live Website
+
+- Frontend: https://lifedrop-shareblood-savelife.vercel.app/
+- Backend API: https://lifedrop-server-wep8.onrender.com/
+- Server Repository: https://github.com/sushamaray/lifedrop-server
+
+## Key Features
+
+- Secure registration and login using Better Auth.
+- JWT-based authentication for protected API requests.
+- Role-based dashboards for donors, volunteers, and administrators.
+- Blood donor search by blood group, district, and upazila.
+- Create, view, edit, and delete blood donation requests.
+- Accept donation requests and manage donation status.
+- Public listing of pending blood donation requests.
+- User profile management with ImageBB profile photo uploads.
+- User management with block, unblock, and role promotion.
+- Dashboard statistics and donation status visualization.
+- Secure funding through SSLCommerz sandbox payment integration.
+- Funding history and total funding statistics.
+- AI-powered blood donation chatbot using Google Gemini.
+- English and Bengali chatbot support.
+- Bangladesh district and upazila selection.
+- Responsive design for desktop, tablet, and mobile devices.
+- Persistent authentication across page reloads.
+- Confirmation dialogs, loading states, and error handling.
+
+## User Roles
+
+### Donor
+
+- Manage personal profile.
+- Search for blood donors.
+- Create and manage personal donation requests.
+- Accept eligible donation requests.
+- Update donation status.
+- Contribute funds and view funding history.
+
+### Volunteer
+
+- View dashboard statistics.
+- View and filter all blood donation requests.
+- Update eligible donation request statuses.
+
+### Administrator
+
+- View dashboard statistics.
+- Manage registered users.
+- Block and unblock users.
+- Promote users to volunteer or administrator.
+- Manage all blood donation requests.
+- Monitor total funding.
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Next.js | Frontend framework |
+| React | User interface |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Responsive styling |
+| Shadcn UI | UI component system |
+| Radix UI | Accessible UI primitives |
+| Better Auth | Authentication and session management |
+| JWT | Protected API authorization |
+| MongoDB | Database |
+| Express.js | Backend REST API |
+| ImageBB | Profile image hosting |
+| SSLCommerz | Sandbox payment integration |
+| Google Gemini | AI-powered chatbot |
+| Vercel | Frontend deployment |
+| Render | Backend deployment |
+
+## NPM Packages
+
+### Dependencies
+
+| Package | Version |
+| --- | --- |
+| next | 16.5.3 |
+| react | 19.3.1 |
+| react-dom | 19.3.1 |
+| better-auth | ^1.7.30 |
+| lucide-react | ^1.94.0 |
+| radix-ui | ^1.9.1 |
+| shadcn | ^4.24.1 |
+| class-variance-authority | ^0.7.1 |
+| cn | ^0.5.2 |
+| tw-animate-css | ^1.5.0 |
+
+### Development Dependencies
+
+- TypeScript
+- Tailwind CSS
+- @tailwindcss/turbopack
+- ESLint
+- eslint-config-next
+- @types/node
+- @types/react
+- @types/react-dom
+
+## Environment Variables
+
+Create a `.env.local` file in the client project root.
+
+```env
+NEXT_PUBLIC_AUTH_URL=http://localhost:5000
+API_URL=http://localhost:5000
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+| Variable | Description |
+| --- | --- |
+| NEXT_PUBLIC_AUTH_URL | Backend API base URL |
+| API_URL | Server-side API and authentication proxy destination |
+| NEXT_PUBLIC_SITE_URL | Frontend application URL |
+
+Production environment variables must point to the deployed frontend and backend URLs.
+
+## Installation and Local Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sushamaray/lifedrop-client.git
+cd lifedrop-client
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create the `.env.local` file using the environment variables listed above.
+
+### 4. Start the backend
+
+Follow the setup instructions in the LifeDrop server repository and ensure the backend is running on port 5000.
+
+### 5. Start the frontend
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
 
-## Learn More
+## Authentication Architecture
 
-To learn more about Next.js, take a look at the following resources:
+LifeDrop uses Better Auth for account registration, login, logout, and session management. A same-origin Next.js proxy forwards authentication requests to the Express backend, allowing session cookies to work without relying on third-party cookies.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+JWT tokens are used to authorize protected backend API requests. Role-based permissions are enforced by the backend.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Payment Integration
 
-## Deploy on Vercel
+LifeDrop integrates SSLCommerz in sandbox mode for testing funding transactions. No real payment is required.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Payment verification and funding records are managed by the backend.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## AI Blood Donation Assistant
+
+The integrated AI chatbot provides general information about blood donation eligibility, preparation, donation procedures, and aftercare.
+
+The chatbot provides educational information and does not replace professional medical advice.
+
+---
+
+**LifeDrop — Every Drop Gives Hope.**
+
+Share Blood, Save Life.
