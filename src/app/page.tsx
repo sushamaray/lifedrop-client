@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import HowItWorks from "@/components/home/how-it-works";
+import ContactUs from "@/components/home/contact-us";
 import DonationRequestsPreview from "@/components/home/donation-requests-preview";
 
 import {
@@ -306,6 +307,9 @@ export default function Home() {
       <Suspense fallback={<DonationRequestsLoading />}>
         <DonationRequestsPreview />
       </Suspense>
+
+      {/* Contact Us */}
+      <ContactUs />
     </div>
   );
 }
