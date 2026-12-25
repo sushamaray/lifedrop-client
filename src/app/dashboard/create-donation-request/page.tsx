@@ -24,6 +24,8 @@ import {
   Droplets,
   Hospital,
   LoaderCircle,
+  LockKeyhole,
+  Mail,
   MapPin,
   MessageSquareText,
   ShieldCheck,
@@ -332,6 +334,54 @@ export default function CreateDonationRequestPage() {
               onSubmit={handleSubmit}
               className="space-y-6 p-6 sm:p-8"
             >
+              {/* Readonly Requester Information */}
+              <div className="space-y-4 rounded-[8px] border border-[#EADAD7] bg-[#FFFDFC] p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[#1F2937]">
+                    Requester Information
+                  </h3>
+
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+                    <LockKeyhole className="size-3.5" />
+                    Read only
+                  </span>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField
+                    id="requester-name"
+                    label="Requester Name"
+                    icon={UserRound}
+                  >
+                    <input
+                      id="requester-name"
+                      type="text"
+                      value={user.name}
+                      readOnly
+                      className={`${inputStyles} cursor-default bg-[#F8F5F4] text-[#64748B]`}
+                    />
+                  </FormField>
+
+                  <FormField
+                    id="requester-email"
+                    label="Requester Email"
+                    icon={Mail}
+                  >
+                    <input
+                      id="requester-email"
+                      type="email"
+                      value={user.email}
+                      readOnly
+                      className={`${inputStyles} cursor-default bg-[#F8F5F4] text-[#64748B]`}
+                    />
+                  </FormField>
+                </div>
+
+                <p className="text-xs leading-6 text-[#64748B]">
+                  These details are automatically taken from your account.
+                </p>
+              </div>
+
               <div className="grid gap-6 sm:grid-cols-2">
                 <FormField
                   id="recipient-name"
