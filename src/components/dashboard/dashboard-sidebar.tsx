@@ -1,6 +1,5 @@
 "use client";
 
-import BackToHome from "@/components/shared/back-to-home";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +14,7 @@ import {
   ClipboardList,
   PlusCircle,
   Droplets,
+  House,
   LogOut,
   Menu,
   X,
@@ -238,7 +238,7 @@ export default function DashboardSidebar({
           aria-label="Dashboard navigation"
           className="flex-1 px-4 py-6"
         >
-          <p className="mb-4 px-3 text-xs font-bold tracking-wider text-[#94A3B8]">
+          <p className="mb-4 px-3 text-[11px] font-bold tracking-wider text-[#94A3B8]">
             WORKSPACE
           </p>
 
@@ -269,7 +269,14 @@ export default function DashboardSidebar({
 
         {/* Bottom Navigation */}
         <div className="space-y-2 border-t border-[#EADAD7] p-4">
-          <BackToHome className="w-full" onClick={() => setMobileOpen(false)} />
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="flex min-h-12 items-center gap-3 rounded-[6px] px-3 py-3 text-sm font-semibold text-[#64748B] transition-colors hover:bg-[#FFF7F5] hover:text-[#B91C1C]"
+          >
+            <House className="size-5" />
+            Back to Home
+          </Link>
 
           <button
             type="button"
