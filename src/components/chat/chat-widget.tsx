@@ -17,7 +17,6 @@ import {
   LoaderCircle,
   RotateCcw,
   AlertCircle,
-  HeartHandshake,
 } from "lucide-react";
 
 type ChatRole = "user" | "assistant";
@@ -684,10 +683,6 @@ export default function ChatWidget() {
         ) : (
           <>
             <MessageCircle className="size-7" />
-
-            <span className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#991B1B]">
-              <HeartHandshake className="size-3" />
-            </span>
           </>
         )}
       </button>
