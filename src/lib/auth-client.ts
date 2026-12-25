@@ -6,8 +6,10 @@ import {
 } from "better-auth/client/plugins";
 
 const authBaseURL =
-  process.env.NEXT_PUBLIC_AUTH_URL ||
-  "http://localhost:5000";
+  typeof window !== "undefined"
+    ? window.location.origin
+    : process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000";
 
 export const authClient = createAuthClient({
   baseURL: authBaseURL,

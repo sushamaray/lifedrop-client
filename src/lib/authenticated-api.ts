@@ -22,7 +22,7 @@ export class ApiRequestError extends Error {
 // The browser sends its session cookie automatically.
 export async function getAuthToken(): Promise<string> {
   const response = await fetch(
-    `${API_URL}/api/auth/token`,
+    `/api/auth/token`,
     {
       method: "GET",
       credentials: "include",

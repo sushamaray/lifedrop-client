@@ -165,15 +165,11 @@ export default function RegisterPage() {
 
       setIsUploadingAvatar(false);
 
-      const authUrl = (
-        process.env.NEXT_PUBLIC_AUTH_URL ||
-        "http://localhost:5000"
-      ).replace(/\/$/, "");
 
       // Better Auth sign-up endpoint.
       // Role and status are controlled by the backend.
       const response = await fetch(
-        `${authUrl}/api/auth/sign-up/email`,
+        `/api/auth/sign-up/email`,
         {
           method: "POST",
           headers: {
