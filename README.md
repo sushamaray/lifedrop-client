@@ -214,3 +214,13 @@ Share Blood, Save Life.
 
 Additional package: `aos`
 Development dependency: `@types/aos`
+
+## Donation Activity Chart
+
+- Interactive daily, weekly and monthly donation charts.
+- Real completed donation data from the backend.
+- Available in administrator and volunteer dashboards.
+- Responsive chart layout with period selection.
+- Supports empty states and reduced-motion preferences.
+- Integrated with the existing dashboard refresh functionality.
+- No additional chart library required.

@@ -23,7 +23,12 @@ import {
   ApiRequestError,
 } from "@/lib/authenticated-api";
 
+import DonationTrendChart, {
+  type DonationTrendData,
+} from "./donation-trend-chart";
+
 interface DashboardStatisticsData {
+  donationTrend?: DonationTrendData;
   donors: {
     total: number;
     active: number;
@@ -411,6 +416,10 @@ export default function DashboardStatistics({
               </div>
             </article>
           </div>
+
+          {statistics.donationTrend && (
+            <DonationTrendChart trend={statistics.donationTrend} />
+          )}
 
           {/* Donation Request Status Chart */}
           <article className={`${cardStyles} mt-6`}>
