@@ -94,6 +94,12 @@ export default function Home() {
                 </span>
               </h1>
 
+              <h2 className="mt-5 font-sans text-xl font-bold text-[#1F2937] sm:text-2xl lg:text-3xl">
+                <span className="underline decoration-[#B91C1C] decoration-2 underline-offset-8">
+                  Share Blood, Save Life
+                </span>
+              </h2>
+
               <p className="mt-7 max-w-xl font-sans text-base leading-8 text-[#606875] sm:text-lg">
                 A small act of kindness can mean everything to someone
                 in need. Connect with blood donors, support your
